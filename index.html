@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상권조사 매출예측</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mute:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--mintInk:light-dark(#0b0b0b,#b8f5d0);--panel:light-dark(#f5f5f5,#161616);--hero:light-dark(#b8f5d0,#0b0b0b);--heroInk:light-dark(#0b0b0b,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans KR",sans-serif;line-height:1.1;margin:0}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header.hero{background:var(--hero);color:var(--heroInk);padding:22px 0 26px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(28px,7vw,44px);letter-spacing:-.01em}
+.hero p{margin:8px 0 16px;max-width:60ch}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{font:inherit;font-size:16px}
+input[type=text],input[type=number],select{min-height:46px;padding:10px 12px;border:1.5px solid currentColor;border-radius:10px;background:var(--bg);color:var(--ink)}
+#addr{flex:1 1 240px}
+button{min-height:46px;padding:10px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #2bd37a;outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips button{min-height:36px;padding:6px 12px;font-size:14px;font-weight:500;background:transparent;color:inherit;border:1px solid currentColor}
+#status{margin-top:12px;font-size:14px;min-height:1.5em}
+.result{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.big{padding:26px 0 18px;border-bottom:1px solid var(--line)}
+.big .label{font-size:14px;color:var(--mute)}
+.big .val{font-size:clamp(40px,11vw,72px);font-weight:700;line-height:1}
+.big .sub{margin-top:8px;color:var(--mute);font-size:15px}
+.tag{display:inline-block;background:var(--mint);color:#0b0b0b;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700}
+section{padding:22px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:22px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.step .bar{grid-column:1/-1;height:10px;background:var(--panel);border-radius:5px;overflow:hidden}
+.step .bar i{display:block;height:100%;background:var(--ink)}
+.step.final .bar i{background:#2bd37a}
+.step small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ctrls label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ctrls label span.h{color:var(--ink);font-weight:500}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .meta{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.list a{color:inherit}
+.dist{height:6px;grid-column:1/-1;background:var(--panel);border-radius:3px;overflow:hidden}
+.dist i{display:block;height:100%;background:var(--ink)}
+.brand{font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);padding:1px 6px;border-radius:4px;margin-left:6px}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.row .b{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
+.row .b i{display:block;height:100%;background:var(--mute)}
+.row.on .b i{background:#2bd37a}.row.on{font-weight:700}
+.row .v{text-align:end}
+.note{font-size:14px;color:var(--mute)}
+.panel{background:var(--panel);border-radius:12px;padding:14px 16px}
+ul.plain{margin:6px 0 0;padding-left:1.2em}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.hidden{display:none}
+.kmap{height:min(72vw,440px);min-height:280px;background:var(--panel);border-radius:14px;overflow:hidden}
+.dot{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:#8a8a8a;box-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer;padding:0;min-height:0}
+.dot.b{background:#0b0b0b;width:16px;height:16px}.dot.s{background:#ff7a1a;border-radius:3px}.dot.o{background:#2bd37a;width:20px;height:20px;border:3px solid #0b0b0b}
+.dot.big{transform:scale(1.4)}
+#map{display:block;width:100%;height:auto}
+#map .ring{fill:none;stroke:var(--mute);stroke-dasharray:4 5;stroke-width:1.2}
+#map .ring2{fill:none;stroke:var(--line);stroke-width:1}
+#map text{font:12px "Noto Sans KR",sans-serif;fill:var(--ink)}
+#map .lab{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+#map .mut{fill:var(--mute)}
+#map .pin{cursor:pointer}
+#map .pin:focus{outline:none}#map .pin:focus circle,#map .pin:focus rect{stroke:#2bd37a;stroke-width:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.lg{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.lg.o{background:#2bd37a;outline:2px solid var(--ink)}.lg.c{background:var(--mute)}.lg.b{background:var(--ink)}.lg.s{background:#ff7a1a;border-radius:2px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--panel);border-radius:12px;padding:12px 14px;min-width:0}
+.kpi .k{font-size:13px;color:var(--mute)}
+.kpi .v{font-size:clamp(20px,5vw,26px);font-weight:700;font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}
+.kpi .s{font-size:13px;color:var(--mute)}
+.kpi.on{background:#b8f5d0;color:#0a0a0a}.kpi.on .k,.kpi.on .s{color:#1f3d2b}
+a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <h1>주소 하나로 보는<br>카페 상권과 예상 매출</h1>
+  <p>주소를 넣으면 카카오 지도에 주변 카페와 지하철역을 찍고, 국가통계 카페 매출을 기준으로 월 매출 범위를 추정해요.</p>
+  <form id="f" autocomplete="off">
+   <input id="addr" type="text" placeholder="예: 서울 강남구 학동로 518" aria-label="주소">
+   <button id="go" type="submit">분석하기</button>
+  </form>
+  <div class="chips" id="recent"></div>
+  <div id="status" role="status" aria-live="polite"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="result">
+  <div class="big">
+   <div class="label" id="bigLabel">예상 월 매출 (카페·음료점, 추정)</div>
+   <div class="val num" id="bigVal">—</div>
+   <div class="sub" id="bigSub">주소를 넣으면 계산해요. 아래 조건은 직접 바꿔도 돼요.</div>
+  </div>
+
+  <section id="mapSec">
+   <h2>주변 지도 <small class="note" id="mapCap"></small></h2>
+   <div id="kmap" class="kmap"><p class="note" style="padding:16px">주소를 분석하면 여기에 지도가 나와요.</p></div>
+   <div class="legend note"><span><i class="lg o"></i>입력 주소</span><span><i class="lg c"></i>카페</span><span><i class="lg b"></i>대형 브랜드</span><span><i class="lg s"></i>지하철역</span><span>원: 반경 300m</span></div>
+   <div id="mapInfo" class="panel" style="margin-top:10px">점을 누르면 이름과 거리가 나와요.</div>
+  </section>
+
+  <section>
+   <div class="cols">
+    <div>
+     <h2>조건</h2>
+     <div class="ctrls">
+      <label><span class="h">시도</span><select id="c_sido"></select></label>
+      <label><span class="h">가장 가까운 역까지 직선 (m)</span><input id="c_st" type="number" inputmode="numeric" min="0" step="10" value="400"></label>
+      <label><span class="h">직선 300m 안 카페 수</span><input id="c_n" type="number" inputmode="numeric" min="0" value="4"></label>
+      <label><span class="h">직선 300m 안 대형 브랜드</span><input id="c_br" type="number" inputmode="numeric" min="0" value="1"></label>
+      <label><span class="h">상권 유형</span><select id="c_type"></select></label>
+      <label><span class="h">매장 면적 (평)</span><input id="c_py" type="number" inputmode="numeric" min="3" value="25"></label>
+      <label style="grid-column:1/-1"><span class="h">이 상권 카페 점포당 월평균 매출 (만원, 선택)</span><input id="c_base" type="number" inputmode="numeric" min="0" placeholder="상권분석서비스 값이 있으면 입력"><small>입력하면 시도 평균 대신 이 값을 기준으로 써요. 상권 유형 보정은 빠져요.</small></label>
+     </div>
+    </div>
+    <div>
+     <h2>계산 과정</h2>
+     <div class="steps" id="steps"></div>
+    </div>
+   </div>
+  </section>
+
+  <section id="flowSec">
+   <h2>유동인구·배후인구 <small class="note" id="sggName"></small></h2>
+   <div class="ctrls" style="margin-bottom:12px">
+    <label><span class="h">시군구</span><select id="c_sgg"></select></label>
+    <label><span class="h">일평균 유동인구 (명, 선택)</span><input id="c_flow" type="number" inputmode="numeric" min="0" placeholder="조회한 값이 있으면 입력"></label>
+   </div>
+   <div class="kpis" id="kpis"></div>
+   <p class="note" id="flowWhy"></p>
+   <details>
+    <summary>유동인구를 어디서 확인하나요?</summary>
+    <ul class="plain note">
+     <li>전국: <a href="https://bigdata.sbiz.or.kr">소상공인365</a> 상권분석에서 지점을 고르면 유동인구를 볼 수 있어요. 메뉴 이름과 기준은 사이트에서 다시 확인이 필요합니다.</li>
+     <li>서울: <a href="https://golmok.seoul.go.kr/">서울시 상권분석서비스</a>의 상권별 유동인구, 또는 <a href="https://data.seoul.go.kr/">서울 열린데이터광장</a>의 생활인구 자료.</li>
+     <li>값을 넣으면 이 화면에 함께 표시돼요. 매출 계산에는 넣지 않아요. 유동인구가 몇 명일 때 매출이 얼마나 달라지는지 근거로 쓸 공개 기준이 없어서예요.</li>
+    </ul>
+   </details>
+  </section>
+
+  <section>
+   <div class="cols">
+    <div>
+     <h2 id="compTitle">주변 카페</h2>
+     <ul class="list" id="comp"><li class="note">아직 찾은 곳이 없어요.</li></ul>
+    </div>
+    <div>
+     <h2>가까운 지하철역</h2>
+     <ul class="list" id="sta"><li class="note">아직 찾은 곳이 없어요.</li></ul>
+    </div>
+   </div>
+  </section>
+
+  <section>
+   <h2>시도별 카페·음료점 점포당 월평균 매출</h2>
+   <div class="rows" id="sidoRows"></div>
+   <p class="note">국가데이터처 서비스업조사 2024년, 비알코올 음료점업(커피전문점 포함). 연 매출액을 사업체수로 나눈 뒤 12로 나눈 평균이에요. 매출이 큰 소수 점포 때문에 평균이 중간값보다 높게 나와요.</p>
+  </section>
+
+  <section>
+   <h2>이 페이지가 하는 것과 못 하는 것</h2>
+   <div class="cols">
+    <div class="panel">
+     <strong>실시간으로 하는 것</strong>
+     <ul class="plain">
+      <li>카카오 지도에 주소, 주변 카페, 지하철역, 반경 300m 표시</li>
+      <li>카카오 장소검색의 카페 분류로 반경 500m 안 카페(최대 45곳)와 1.5km 안 지하철역 찾기</li>
+      <li>대형 커피 브랜드 위치 표시</li>
+     </ul>
+     <strong style="display:block;margin-top:10px">내장 데이터</strong>
+     <ul class="plain">
+      <li>시도별 카페·음료점 사업체수, 매출, 임차료, 매출 규모 분포 (KOSIS 2024)</li>
+      <li>전국 시군구 거주인구 (주민등록, 2026년 11월)와 직장인구 (사업체 종사자수, 2024년)</li>
+     </ul>
+    </div>
+    <div class="panel">
+     <strong>못 하는 것</strong>
+     <ul class="plain">
+      <li>거리 단위 유동인구를 실시간으로 불러오기: 이 페이지는 외부 공공 API에 직접 접속할 수 없어요. 대신 시군구 단위 거주·직장인구를 넣었고, 확인한 유동인구 값은 직접 입력할 수 있어요.</li>
+      <li>시군구보다 좁은 범위: 거주·직장인구는 구 전체 값이라 같은 구 안의 골목 차이는 반영되지 않아요.</li>
+      <li>걸어서 가는 거리: 모든 거리는 직선 거리예요. 실제 걷는 거리는 보통 이보다 길어요.</li><li>카카오 장소검색은 한 번에 최대 45곳까지만 돌려줘서, 카페가 아주 많은 곳은 일부만 셀 수 있어요.</li>
+      <li>보정 배수(역 거리, 상권 유형, 면적 등)는 통계가 아니라 제가 정한 가정값이에요. 실제 매장 데이터로 검증하지 않았어요.</li>
+     </ul>
+    </div>
+   </div>
+  </section>
+
+  <section>
+   <details>
+    <summary>보정 배수 전체 보기</summary>
+    <div id="factorTable" class="note"></div>
+   </details>
+   <p class="note">출처: 국가통계포털 KOSIS, 「서비스업조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업별 총괄</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9003&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업/매출액규모별 현황</a>. 「주민등록인구현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">행정구역(시군구)별, 성별 인구수</a>, 「사업체노동실태현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM75&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(8개시) 사업체수 및 종사자수</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM78&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(9개도) 사업체수 및 종사자수</a>. 장소와 지도: 카카오 지도 API. KOSIS 수치를 바탕으로 한 추정은 참고용이며 국가데이터처의 공식 입장이 아니에요.</p>
+  </section>
+ </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+{
+// KOSIS 서비스업조사 2024, 비알코올 음료점업(5622): [이름, 약칭, 사업체수, 매출(백만원), 임차료, 영업이익, 매출규모별 사업체수 9구간]
+const SIDO=[
+["전국","전국",121923,20218035,1176710,1683699,[43097,23689,39801,5387,9056,880,8,3,1]],
+["서울특별시","서울",22260,5792408,266147,583521,[5366,3870,8347,1520,2858,295,1,2,1]],
+["부산광역시","부산",7359,1261526,75052,81775,[2173,1752,2633,272,528,0,1,0,0]],
+["대구광역시","대구",5636,858148,36170,64938,[1999,667,2207,169,186,407,0,0,0]],
+["인천광역시","인천",5947,1010853,72302,86822,[2346,907,1910,423,359,0,1,0,0]],
+["광주광역시","광주",3422,506017,50627,30091,[879,494,1881,86,82,0,0,0,0]],
+["대전광역시","대전",3910,588148,42265,58083,[1422,773,1046,301,367,0,1,0,0]],
+["울산광역시","울산",2532,340730,18705,25513,[1047,349,804,196,137,0,0,0,0]],
+["세종특별자치시","세종",852,140863,9478,3468,[275,160,343,53,16,4,0,0,0]],
+["경기도","경기",26902,4625217,305415,337360,[8106,6390,9082,976,2271,76,2,0,0]],
+["강원도","강원",5167,615836,37085,46304,[2530,982,1297,133,222,2,0,0,0]],
+["충청북도","충북",4094,506057,19884,33601,[1680,961,1150,112,189,0,1,0,0]],
+["충청남도","충남",5376,697895,32560,45800,[2272,1115,1655,50,284,0,0,0,0]],
+["전라북도","전북",4754,569947,31802,38653,[1416,1030,1839,220,209,40,0,0,0]],
+["전라남도","전남",4894,541429,23542,45795,[2316,916,1066,193,403,0,0,0,0]],
+["경상북도","경북",7443,797124,39855,91802,[3250,1499,1836,277,570,10,1,0,0]],
+["경상남도","경남",8387,933849,49557,101674,[4549,1525,1849,325,94,45,0,0,0]],
+["제주특별자치도","제주",2988,431988,66264,8500,[1470,298,855,80,283,0,0,1,0]]];
+const EDGES=[0,50,100,500,1000,5000,10000,20000,30000,60000]; // 백만원/년
+// KOSIS: 거주인구 = 주민등록인구 2026.11 (DT_1B040A3), 직장인구 = 사업체노동실태현황 2024 전산업 종사자수 (DT_118N_SAUPM75/78). [거주, 직장], 0 = 통계 없음
+const POP={"충남":{"태안군":[58722,16987],"당진시":[172461,77690],"공주시":[99321,37581],"논산시":[105438,35295],"홍성군":[102244,28292],"아산시":[368247,173419],"서천군":[46397,20578],"금산군":[48647,19975],"예산군":[77712,26709],"서산시":[170488,66647],"천안시":[667381,250516],"부여군":[57229,15396],"보령시":[90708,30220],"계룡시":[45926,7591],"청양군":[29951,7444]},"울산":{"중구":[202197,40432],"남구":[304549,137274],"울주군":[218964,100142],"북구":[212985,99692],"동구":[147099,66106]},"경남":{"창녕군":[53955,20114],"함양군":[34962,9448],"함안군":[56351,37305],"진주시":[333164,102519],"김해시":[533221,195810],"통영시":[115589,28621],"합천군":[38549,8537],"산청군":[32978,9744],"거제시":[228375,87137],"남해군":[40933,9707],"고성군":[46582,14710],"거창군":[58548,13822],"사천시":[107865,45631],"하동군":[39470,10557],"양산시":[360893,127137],"밀양시":[97922,31782],"의령군":[24484,6651],"창원시":[983979,355960]},"대구":{"중구":[102308,68211],"달서구":[512047,158492],"달성군":[251269,89190],"군위군":[22345,5637],"남구":[142036,42734],"수성구":[407264,106478],"서구":[162882,57574],"북구":[405730,116438],"동구":[338260,88083]},"대전":{"대덕구":[162867,78218],"중구":[223431,74983],"유성구":[374966,174953],"서구":[464249,143272],"동구":[217432,55957]},"전남":{"장성군":[46354,16918],"순천시":[272947,77096],"여수시":[258922,109792],"완도군":[43869,9833],"광양시":[156296,76233],"무안군":[95434,20753],"곡성군":[27731,9548],"영광군":[53323,15276],"진도군":[27727,5037],"해남군":[61673,17047],"목포시":[198218,54493],"담양군":[43579,16303],"강진군":[31662,7147],"나주시":[116573,46664],"고흥군":[59009,13095],"함평군":[30007,9292],"화순군":[59671,21603],"보성군":[38273,8203],"영암군":[49879,31754],"구례군":[24705,5463],"장흥군":[33877,9239],"신안군":[42281,6873]},"강원":{"태백시":[36561,14300],"양구군":[20377,5900],"춘천시":[284719,90185],"화천군":[23176,4003],"인제군":[30576,7132],"강릉시":[205388,67535],"속초시":[78751,21800],"횡성군":[45327,15902],"원주시":[366183,123905],"영월군":[35438,12140],"평창군":[39766,13305],"고성군":[27270,9276],"동해시":[85387,23978],"철원군":[39514,8123],"양양군":[27290,10717],"홍천군":[65632,20007],"정선군":[35143,13058],"삼척시":[59909,20172]},"서울":{"송파구":[645173,357743],"마포구":[355625,233081],"중구":[116796,356098],"성동구":[273565,170904],"관악구":[475913,79683],"중랑구":[377237,71893],"서대문구":[298149,86867],"양천구":[419119,89994],"영등포구":[369935,385678],"강남구":[550804,715133],"종로구":[135392,216016],"용산구":[198747,130329],"광진구":[330311,96804],"구로구":[381461,192917],"노원구":[477644,90394],"동작구":[368671,82112],"강북구":[276720,47663],"성북구":[420278,88535],"강서구":[547559,257682],"서초구":[425460,443274],"은평구":[453455,68069],"강동구":[496893,122220],"금천구":[221925,227800],"도봉구":[297061,50754],"동대문구":[353191,104380]},"세종":{"세종시":[390734,108711]},"광주":{"광산구":[380486,141487],"남구":[204313,51057],"서구":[273733,125412],"북구":[416139,131944],"동구":[104853,49682]},"부산":{"중구":[35813,56073],"수영구":[169692,47747],"사하구":[280136,83647],"부산진구":[363500,131965],"남구":[254956,64751],"금정구":[204821,67692],"북구":[259535,40793],"해운대구":[368464,115900],"강서구":[156023,132459],"동래구":[269968,68857],"기장군":[175657,65760],"연제구":[211540,70088],"영도구":[99642,33665],"서구":[100530,33932],"사상구":[191135,90123],"동구":[82830,61158]},"경북":{"구미시":[402750,156866],"칠곡군":[103260,52195],"안동시":[151125,41752],"청도군":[39905,10535],"청송군":[24706,5642],"김천시":[131986,51311],"경산시":[262372,94417],"영천시":[92969,34769],"울릉군":[8665,2855],"의성군":[47663,9530],"울진군":[46429,13331],"영덕군":[32430,7124],"예천군":[53197,10153],"성주군":[40109,17578],"고령군":[29311,15691],"봉화군":[27986,7382],"상주시":[88464,26067],"포항시":[486643,177489],"영양군":[15940,2809],"문경시":[64574,18719],"영주시":[95825,26620],"경주시":[241974,104935]},"경기":{"화성시":[1002350,519514],"과천시":[81276,57984],"김포시":[483716,167604],"성남시":[897628,457785],"남양주시":[727388,154937],"안성시":[199597,91803],"의정부시":[462302,92439],"용인시":[1088278,337088],"수원시":[1186468,372393],"포천시":[140125,80586],"구리시":[188059,45368],"안산시":[608021,253038],"여주시":[112994,42205],"시흥시":[515953,185402],"군포시":[248585,91911],"하남시":[327126,95256],"광주시":[402165,121310],"이천시":[227564,117870],"양평군":[126883,23556],"동두천시":[85998,21031],"평택시":[628167,229487],"부천시":[753300,233003],"안양시":[562219,226050],"파주시":[538800,181591],"오산시":[257161,60345],"고양시":[1055391,286562],"양주시":[299906,78777],"의왕시":[168303,50659],"광명시":[303494,85483],"가평군":[61861,19933],"연천군":[43262,10256]},"인천":{"남동구":[478102,192299],"연수구":[410657,129584],"중구":[0,97117],"서해구":[392175,0],"제물포구":[99142,0],"계양구":[275452,65736],"검단구":[281995,0],"강화군":[69385,13875],"옹진군":[19228,3891],"동구":[0,25745],"부평구":[486358,125199],"서구":[0,190309],"미추홀구":[419642,95181],"영종구":[140323,0]},"제주":{"제주시":[483816,164283],"서귀포시":[177991,49805]},"전북":{"진안군":[25116,5380],"장수군":[21193,4185],"정읍시":[100322,31538],"군산시":[255593,82440],"남원시":[73169,17495],"고창군":[49941,13051],"완주군":[100803,45294],"순창군":[27652,5713],"김제시":[81205,28982],"전주시":[616983,188889],"익산시":[266243,85336],"무주군":[23516,5999],"임실군":[25378,6332],"부안군":[46856,12580]},"충북":{"영동군":[43036,11200],"단양군":[26439,10141],"진천군":[85599,50360],"청주시":[861805,302186],"충주시":[205032,81261],"옥천군":[50809,17258],"증평군":[36801,10580],"음성군":[96356,76415],"제천시":[127669,41326],"괴산군":[36884,12437],"보은군":[31593,11378]}};
+const NAT_RATIO=19231200/51064455; // 전국 직장인구 ÷ 거주인구
+const RATIOS=Object.values(POP).flatMap(o=>Object.values(o)).filter(v=>v[0]&&v[1]).map(v=>v[1]/v[0]).sort((a,b)=>a-b);
+const GJ_GU=["동구","서구","남구","북구","광산구"];
+const ALIAS=[["전남광주통합","전남광주"],["서울","서울특별시"],["부산","부산광역시"],["대구","대구광역시"],["인천","인천광역시"],["광주","광주광역시"],["대전","대전광역시"],["울산","울산광역시"],["세종","세종특별자치시"],["경기","경기도"],["강원","강원도"],["충북","충청북도"],["충청북","충청북도"],["충남","충청남도"],["충청남","충청남도"],["전북","전라북도"],["전라북","전라북도"],["전남","전라남도"],["전라남","전라남도"],["경북","경상북도"],["경상북","경상북도"],["경남","경상남도"],["경상남","경상남도"],["제주","제주특별자치도"]];
+// 가정값(조정 가능): 통계가 아닌 경험적 보정
+const F={
+ st:[[150,1.35,"역 바로 앞"],[300,1.2,"역세권"],[500,1.05,"역 도보권"],[800,.95,"역에서 조금 멂"],[1e9,.85,"역과 멂"]],
+ n:[[2,1.05,"경쟁 적음"],[5,1,"경쟁 보통"],[9,.95,"경쟁 많음"],[1e9,.9,"경쟁 매우 많음"]],
+ br:[[0,1,"대형 브랜드 없음"],[2,1.05,"대형 브랜드 1~2곳, 수요 검증"],[1e9,1.1,"대형 브랜드 3곳 이상, 핵심 상권"]],
+ py:[[10,.6,"10평 이하"],[20,.85,"11~20평"],[35,1.1,"21~35평"],[60,1.45,"36~60평"],[1e9,1.9,"60평 초과"]],
+ type:[["mix","주거·오피스 혼합",1],["office","오피스 밀집",1.15],["hot","번화가·관광",1.25],["univ","대학가",.95],["home","주거 중심",.85]]
+};
+const LOW=.75,HIGH=1.3;
+const BRANDS=["스타벅스","투썸플레이스","메가MGC커피","메가커피","컴포즈커피","빽다방","이디야","폴바셋","할리스","커피빈","블루보틀","파스쿠찌","엔제리너스","탐앤탐스","매머드","더벤티","공차","카페베네","텐퍼센트","커피에반하다"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won=m=>{ // 만원 -> 표기
+ if(m>=10000){const e=m/10000;return (e>=10?e.toFixed(1):e.toFixed(2)).replace(/\.?0+$/,"")+"억";}
+ return Math.round(m).toLocaleString("ko-KR")+"만";};
+const pick=(tbl,v)=>tbl.find(r=>v<=r[0]);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// controls
+$("c_sido").innerHTML=SIDO.map((s,i)=>`<option value="${i}">${esc(s[0])}</option>`).join("");
+$("c_sido").value="1";
+$("c_type").innerHTML=F.type.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join("");
+$("factorTable").innerHTML=[
+ ["역까지 거리",F.st.map(r=>`${r[0]>=1e9?"그 이상":r[0]+"m 이하"} ×${r[1]}`)],
+ ["300m 안 카페 수",F.n.map(r=>`${r[0]>=1e9?"10곳 이상":r[0]+"곳 이하"} ×${r[1]}`)],
+ ["300m 안 대형 브랜드",F.br.map(r=>`${r[0]>=1e9?"3곳 이상":r[0]+"곳 이하"} ×${r[1]}`)],
+ ["매장 면적",F.py.map(r=>`${r[2]} ×${r[1]}`)],
+ ["상권 유형",F.type.map(t=>`${t[1]} ×${t[2]}`)],
+ ["범위",[`하단 ×${LOW}, 상단 ×${HIGH}`]]
+].map(([k,v])=>`<p><strong>${k}</strong>: ${v.join(", ")}</p>`).join("");
+
+function fillSgg(si,keep){const sh=SIDO[si]?SIDO[si][1]:"";const o=POP[sh]||{};const names=Object.keys(o).sort((a,b)=>a.localeCompare(b,"ko"));
+ $("c_sgg").innerHTML=`<option value="">선택 안 함</option>`+names.map(n=>`<option>${esc(n)}</option>`).join("");if(keep&&o[keep])$("c_sgg").value=keep;}
+const fmtN=n=>n>=10000?(n/10000).toFixed(n>=100000?0:1).replace(/\.0$/,"")+"만":n.toLocaleString("ko-KR");
+function suggestType(r){if(r>=.9)return["office",`직장인구가 거주인구의 ${r.toFixed(2)}배라 오피스 밀집 쪽으로 봤어요.`];if(r<.2)return["home",`직장인구가 거주인구의 ${(r*100).toFixed(0)}%라 주거 중심으로 봤어요.`];return["mix",`직장인구가 거주인구의 ${(r*100).toFixed(0)}%라 주거·오피스 혼합으로 봤어요.`];}
+let lastStation=null;
+function renderFlow(){
+ const si=+$("c_sido").value,sh=SIDO[si]?SIDO[si][1]:"",g=$("c_sgg").value,v=g&&POP[sh]?POP[sh][g]:null,flow=parseFloat($("c_flow").value);
+ $("sggName").textContent=g?`${sh} ${g}`:"";
+ const k=[];
+ if(!v){k.push(`<div class="kpi"><div class="k">시군구</div><div class="v">—</div><div class="s">주소로 찾거나 위에서 골라 주세요</div></div>`);$("flowWhy").textContent="";}
+ else{
+  const [res,work]=v;
+  k.push(`<div class="kpi"><div class="k">거주인구</div><div class="v num">${res?fmtN(res)+"명":"없음"}</div><div class="s">주민등록 2026.11</div></div>`);
+  k.push(`<div class="kpi"><div class="k">직장인구</div><div class="v num">${work?fmtN(work)+"명":"없음"}</div><div class="s">${work?"사업체 종사자 2024":"이 구는 2024 통계가 옛 행정구역 기준이라 없어요"}</div></div>`);
+  if(res&&work){const r=work/res,rank=RATIOS.filter(x=>x>r).length,top=Math.max(1,Math.round((rank+1)/RATIOS.length*100)),sg=suggestType(r),tn=F.type.find(t=>t[0]===sg[0])[1];
+   k.push(`<div class="kpi on"><div class="k">낮 시간 인구 비율</div><div class="v num">${r.toFixed(2)}</div><div class="s">직장÷거주, 전국 시군구 상위 ${top}% (전국 ${NAT_RATIO.toFixed(2)})</div></div>`);
+   k.push(`<div class="kpi"><div class="k">제안 상권 유형</div><div class="v" style="font-size:20px">${esc(tn)}</div><div class="s">${$("c_type").value===sg[0]?"조건에 반영됨":"조건과 다름, 위에서 바꿀 수 있어요"}</div></div>`);
+   $("flowWhy").textContent=`${sg[1]} 구 전체 기준이라 실제 매장 앞 골목과는 다를 수 있어요. 공장·물류 지역은 직장인구가 많아도 카페 수요가 오피스와 달라요.`;}
+  else $("flowWhy").textContent="거주·직장인구 중 하나가 없어 비율을 계산하지 않았어요.";
+ }
+ if(flow>0)k.push(`<div class="kpi"><div class="k">일평균 유동인구 (입력값)</div><div class="v num">${fmtN(flow)}명</div><div class="s">직접 입력, 매출 계산에는 안 씀</div></div>`);
+ if(lastStation)k.push(`<div class="kpi"><div class="k">가장 가까운 역</div><div class="v num">${lastStation.m.toLocaleString("ko-KR")}m</div><div class="s">${esc(lastStation.name)}, 직선</div></div>`);
+ $("kpis").innerHTML=k.join("");
+}
+function pctl(si,annualM){ // 해당 시도 매출규모 분포에서 하위 몇 %인지
+ const b=SIDO[si][6],tot=b.reduce((a,c)=>a+c,0);let cum=0;
+ for(let i=0;i<b.length;i++){const lo=EDGES[i],hi=EDGES[i+1];
+  if(annualM<hi){return (cum+b[i]*Math.max(0,(annualM-lo))/(hi-lo))/tot*100;}
+  cum+=b[i];}
+ return 100;}
+
+function calc(){
+ const si=+$("c_sido").value,s=SIDO[si];
+ const avgM=s[3]/s[2]/12*100; // 만원/월
+ const custom=parseFloat($("c_base").value);
+ const st=parseFloat($("c_st").value)||0,n=parseFloat($("c_n").value)||0,br=parseFloat($("c_br").value)||0,py=parseFloat($("c_py").value)||25;
+ const ty=F.type.find(t=>t[0]===$("c_type").value);
+ const fs=pick(F.st,st),fn=pick(F.n,n),fb=pick(F.br,br),fp=pick(F.py,py);
+ const base=custom>0?custom:avgM;
+ const steps=[[custom>0?"입력한 상권 점포당 월평균":`${s[1]} 카페 점포당 월평균`,base,custom>0?"직접 입력한 값":"KOSIS 2024 매출액 ÷ 사업체수 ÷ 12"]];
+ let v=base;
+ const mul=(name,f,why)=>{v*=f;steps.push([`${name} ×${f}`,v,why]);};
+ mul("역 거리",fs[1],`${Math.round(st)}m, ${fs[2]}`);
+ if(!(custom>0)) mul("상권 유형",ty[2],ty[1]);
+ mul("주변 경쟁",fn[1],`카페 ${n}곳, ${fn[2]}`);
+ mul("대형 브랜드",fb[1],fb[2]);
+ mul("매장 면적",fp[1],`${py}평, ${fp[2]}`);
+ const max=Math.max(...steps.map(x=>x[1]))*1.05;
+ $("steps").innerHTML=steps.map((x,i)=>`<div class="step${i===steps.length-1?" final":""}"><span>${esc(x[0])}</span><b class="num">${won(x[1])}원</b><div class="bar"><i style="width:${(x[1]/max*100).toFixed(1)}%"></i></div><small>${esc(x[2])}</small></div>`).join("");
+ const lo=v*LOW,hi=v*HIGH;
+ $("bigVal").textContent=`${won(lo)}~${won(hi)}원`;
+ const p=pctl(si,v*12/100);
+ $("bigSub").textContent=`중심값 월 ${won(v)}원 (연 ${won(v*12)}원). ${s[0]} 카페·음료점 중 매출 상위 약 ${Math.max(1,Math.round(100-p))}% 수준이에요.`;
+ renderSido(si);
+ store.set("sk_ctrl",{si,st,n,br,py,ty:ty[0],c:$("c_base").value,g:$("c_sgg").value,fl:$("c_flow").value});
+ renderFlow();
+}
+function renderSido(on){
+ const vals=SIDO.map(s=>s[3]/s[2]/12*100),mx=Math.max(...vals);
+ $("sidoRows").innerHTML=SIDO.map((s,i)=>`<div class="row${i===on?" on":""}"><span>${esc(s[1])}</span><div class="b"><i style="width:${(vals[i]/mx*100).toFixed(1)}%"></i></div><span class="v num">${won(vals[i])}</span></div>`).join("");
+}
+["c_st","c_n","c_br","c_type","c_py","c_base","c_sgg","c_flow"].forEach(id=>$(id).addEventListener("input",calc));
+$("c_sido").addEventListener("input",()=>{fillSgg(+$("c_sido").value);calc();});
+const saved=store.get("sk_ctrl");
+if(saved){$("c_sido").value=saved.si;$("c_st").value=saved.st;$("c_n").value=saved.n;$("c_br").value=saved.br;$("c_py").value=saved.py;$("c_type").value=saved.ty;$("c_base").value=saved.c||"";$("c_flow").value=saved.fl||"";}
+fillSgg(+$("c_sido").value,saved&&saved.g);
+calc();
+
+// ---- 카카오 지도 JavaScript API ----
+const KAKAO_KEY=window.KAKAO_JS_KEY||"";
+const setStatus=t=>{$("status").textContent=t;};
+const brandOf=p=>{const c=p.cat.split(">").map(x=>x.trim());const last=c[c.length-1];return BRANDS.find(b=>p.name.startsWith(b)||last===b)||null;};
+function detectSido(txt){const t=txt.replace(/\s+/g,"");for(const [a,full] of ALIAS){if(t.startsWith(a)){if(full==="전남광주"){const g=(txt.trim().split(/\s+/)[1]||"");return SIDO.findIndex(s=>s[1]===(GJ_GU.includes(g)?"광주":"전남"));}return SIDO.findIndex(s=>s[0]===full);}}return -1;}
+function detectSgg(txt,si){if(si<1)return"";const sh=SIDO[si][1],o=POP[sh]||{};if(sh==="세종")return"세종시";
+ const tk=txt.trim().split(/\s+/);for(let i=0;i<Math.min(tk.length,3);i++){if(o[tk[i]])return tk[i];}return"";}
+let sdkP=null;
+function loadSdk(){if(sdkP)return sdkP;
+ if(!KAKAO_KEY||/여기에/.test(KAKAO_KEY))return Promise.reject({code:"no_key"});
+ sdkP=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KAKAO_KEY)}&libraries=services&autoload=false`;
+  s.onload=()=>{try{kakao.maps.load(()=>ok(kakao))}catch(e){no({code:"sdk"})}};s.onerror=()=>no({code:"sdk"});document.head.appendChild(s);});
+ sdkP.catch(()=>{sdkP=null});return sdkP;}
+const ERR={no_key:"카카오 JavaScript 키가 아직 없어요. config.js에 키를 넣어 주세요. 아래 조건을 직접 넣으면 계산은 돼요.",sdk:"카카오 지도를 불러오지 못했어요. 키가 맞는지, 카카오 개발자 사이트에 이 사이트 주소(도메인)를 등록했는지 확인해 주세요.",not_found:"주소를 찾지 못했어요. 도로명 주소나 건물 이름으로 다시 넣어 주세요."};
+const P=(fn)=>new Promise(r=>fn(r));
+async function geocode(k,addr){const svc=k.maps.services,OK=svc.Status.OK;
+ const g=new svc.Geocoder();
+ let r=await P(cb=>g.addressSearch(addr,(res,st)=>cb(st===OK&&res[0]?{lat:+res[0].y,lng:+res[0].x,name:addr}:null)));
+ if(!r){const ps=new svc.Places();r=await P(cb=>ps.keywordSearch(addr,(res,st)=>cb(st===OK&&res[0]?{lat:+res[0].y,lng:+res[0].x,name:res[0].place_name}:null)));}
+ if(!r)return null;
+ const reg=await P(cb=>g.coord2RegionCode(r.lng,r.lat,(res,st)=>cb(st===OK?(res.find(x=>x.region_type==="H")||res[0]):null)));
+ r.region=reg?`${reg.region_1depth_name} ${reg.region_2depth_name}`:"";return r;}
+async function category(k,code,c,radius,pages){const svc=k.maps.services,OK=svc.Status.OK,ps=new svc.Places(),out=[];
+ await new Promise(done=>{let n=0;ps.categorySearch(code,(data,st,pg)=>{if(st===OK){for(const d of data)out.push({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name,lat:+d.y,lng:+d.x,line:+d.distance});
+   n++;if(pg&&pg.hasNextPage&&n<pages)pg.nextPage();else done();}else done();},{location:new k.maps.LatLng(c.lat,c.lng),radius,sort:svc.SortBy.DISTANCE});});
+ return out.sort((a,b)=>a.line-b.line);}
+async function run(addr){
+ addr=addr.trim();if(!addr)return;$("go").disabled=true;setStatus("카카오 지도 불러오는 중…");
+ try{
+  const k=await loadSdk();
+  setStatus("주소 찾는 중…");
+  const c=await geocode(k,addr);if(!c)throw{code:"not_found"};
+  setStatus("주변 카페와 역을 찾는 중…");
+  const [cafes,stations]=await Promise.all([category(k,"CE7",c,500,3),category(k,"SW8",c,1500,1)]);
+  const st=stations.slice(0,3);
+  let si=detectSido(c.region||addr);if(si<0)si=detectSido(addr);
+  if(si>0)$("c_sido").value=si;
+  const g=detectSgg(c.region,si)||detectSgg(addr,si);
+  fillSgg(si>0?si:+$("c_sido").value,g);
+  const pv=g&&si>0?(POP[SIDO[si][1]]||{})[g]:null;let tyMsg="";
+  if(pv&&pv[0]&&pv[1]){const sg=suggestType(pv[1]/pv[0]);$("c_type").value=sg[0];tyMsg=" 상권 유형은 시군구 인구로 제안한 값으로 바꿨어요.";}
+  const near=cafes.filter(p=>p.line<=300);
+  if(st[0])$("c_st").value=st[0].line;
+  $("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;
+  lastStation=st[0]?{m:st[0].line,name:st[0].name}:null;
+  const data={addr,at:Date.now(),si,g,ty:$("c_type").value,c,stations:st,cafes};
+  render(data);calc();
+  const rec=(store.get("sk2_recent")||[]).filter(x=>x.addr!==addr);rec.unshift(data);store.set("sk2_recent",rec.slice(0,5));renderRecent();
+  setStatus(`${addr} 분석 완료. 역 ${st.length}곳, 반경 500m 카페 ${cafes.length}곳을 찾았어요.${tyMsg}`);
+ }catch(e){setStatus(ERR[e&&e.code]||"카카오 지도를 부르는 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요. 아래 조건을 직접 넣어도 계산은 돼요.");}
+ $("go").disabled=false;
+}
+function li(p,max){const b=brandOf(p);const pct=Math.min(100,p.line/max*100);
+ return `<li><span><a href="https://place.map.kakao.com/${esc(p.id)}">${esc(p.name)}</a>${b?`<span class="brand">${esc(b)}</span>`:""}</span><b class="num">직선 ${p.line.toLocaleString("ko-KR")}m</b><div class="dist"><i style="width:${pct.toFixed(1)}%"></i></div><span class="meta">${esc(p.addr)} · ${esc(p.cat.split(">").slice(-1)[0].trim())}</span></li>`;}
+let kmap=null,layers=[];
+function info(p,kind){const b=brandOf(p);
+ $("mapInfo").innerHTML=`<strong>${esc(p.name)}</strong>${b?`<span class="brand">${esc(b)}</span>`:""}<br><span class="note">${kind==="o"?"입력한 주소":"직선 "+p.line.toLocaleString("ko-KR")+"m · "+esc(p.addr)}</span>${p.id?`<br><a href="https://place.map.kakao.com/${esc(p.id)}">카카오맵에서 보기</a>`:""}`;}
+async function drawMap(d){
+ let k;try{k=await loadSdk()}catch(e){return}
+ if(!d.c)return;
+ const el=$("kmap"),ctr=new k.maps.LatLng(d.c.lat,d.c.lng);
+ if(!kmap){el.innerHTML="";kmap=new k.maps.Map(el,{center:ctr,level:4});kmap.addControl(new k.maps.ZoomControl(),k.maps.ControlPosition.RIGHT);}
+ layers.forEach(x=>x.setMap(null));layers=[];
+ layers.push(new k.maps.Circle({center:ctr,radius:300,strokeWeight:2,strokeColor:"#2bd37a",strokeOpacity:.9,strokeStyle:"dash",fillColor:"#2bd37a",fillOpacity:.08,map:kmap}));
+ const dot=(p,kind)=>{const b=document.createElement("button");b.type="button";b.className="dot "+kind;b.title=p.name;b.setAttribute("aria-label",p.name);b.addEventListener("click",()=>info(p,kind));
+  const o=new k.maps.CustomOverlay({position:new k.maps.LatLng(p.lat,p.lng),content:b,yAnchor:.5,xAnchor:.5,zIndex:kind==="o"?5:kind==="s"?4:kind==="b"?3:2});o.setMap(kmap);layers.push(o);};
+ d.cafes.forEach(p=>dot(p,brandOf(p)?"b":"c"));d.stations.forEach(p=>dot(p,"s"));dot({name:d.c.name,lat:d.c.lat,lng:d.c.lng},"o");
+ const bounds=new k.maps.LatLngBounds();bounds.extend(ctr);[...d.stations.slice(0,1),...d.cafes].forEach(p=>bounds.extend(new k.maps.LatLng(p.lat,p.lng)));
+ kmap.relayout();kmap.setBounds(bounds,30,30,30,30);
+ $("mapCap").textContent=`카페 ${d.cafes.length}곳 · 역 ${d.stations.length}곳`;$("mapInfo").textContent="점을 누르면 이름과 거리가 나와요.";
+}
+function render(d){
+ drawMap(d);
+ const near=d.cafes.filter(p=>p.line<=300).length;
+ const max=Math.max(300,...d.cafes.map(p=>p.line));
+ $("compTitle").textContent=`반경 500m 카페 ${d.cafes.length}곳 (300m 안 ${near}곳)`;
+ $("comp").innerHTML=d.cafes.length?d.cafes.map(p=>li(p,max)).join(""):`<li class="note">찾은 카페가 없어요.</li>`;
+ const smax=Math.max(500,...d.stations.map(p=>p.line));
+ $("sta").innerHTML=d.stations.length?d.stations.map(p=>li(p,smax)).join(""):`<li class="note">1.5km 안에서 지하철역을 찾지 못했어요.</li>`;
+}
+function renderRecent(){const r=store.get("sk2_recent")||[];$("recent").innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.addr)}</button>`).join("");}
+$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;render(d);const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
+$("f").addEventListener("submit",e=>{e.preventDefault();run($("addr").value);});
+renderRecent();
+if(!(store.get("sk2_recent")||[]).length)$("addr").value="서울 강남구 학동로 518";
+if(!KAKAO_KEY||/여기에/.test(KAKAO_KEY))setStatus(ERR.no_key);
+}
+</script>
+</body>
+</html>
