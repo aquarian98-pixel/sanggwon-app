@@ -97,7 +97,7 @@ a{color:inherit}
   <h1>주소 하나로 보는<br>카페 상권과 예상 매출</h1>
   <p>주소를 넣으면 카카오 지도에 주변 카페와 지하철역을 찍고, 국가통계 카페 매출을 기준으로 월 매출 범위를 추정해요.</p>
   <form id="f" autocomplete="off">
-   <input id="addr" type="text" placeholder="예: 서울 강남구 학동로 518" aria-label="주소">
+   <input id="addr" type="text" placeholder="예: 서울 종로구 세종대로 172" aria-label="주소">
    <button id="go" type="submit">분석하기</button>
   </form>
   <div class="chips" id="recent"></div>
@@ -429,7 +429,7 @@ function renderRecent(){const r=store.get("sk2_recent")||[];$("recent").innerHTM
 $("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;render(d);const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
 $("f").addEventListener("submit",e=>{e.preventDefault();run($("addr").value);});
 renderRecent();
-if(!(store.get("sk2_recent")||[]).length)$("addr").value="서울 강남구 학동로 518";
+if(!(store.get("sk2_recent")||[]).length)$("addr").value="서울 종로구 세종대로 172";
 if(!KAKAO_KEY||/여기에/.test(KAKAO_KEY))setStatus(ERR.no_key);
 }
 </script>
