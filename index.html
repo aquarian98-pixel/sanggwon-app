@@ -335,7 +335,7 @@ const F={
  st:[[150,1.35,"역 바로 앞"],[300,1.2,"역세권"],[500,1.05,"역 도보권"],[800,.95,"역에서 조금 멂"],[1e9,.85,"역과 멂"]],
  n:[[2,1.05,"경쟁 적음"],[5,1,"경쟁 보통"],[9,.95,"경쟁 많음"],[1e9,.9,"경쟁 매우 많음"]],
  br:[[0,1,"대형 브랜드 없음"],[2,1.05,"대형 브랜드 1~2곳, 수요 검증"],[1e9,1.1,"대형 브랜드 3곳 이상, 핵심 상권"]],
- py:[[10,.6,"10평 이하"],[20,.85,"11~20평"],[35,1.1,"21~35평"],[60,1.45,"36~60평"],[1e9,1.9,"60평 초과"]],
+ py:[[10,.6,"10평 이하"],[20,.85,"11~20평"],[35,1.1,"21~35평"],[60,1.45,"36~60평"],[1e9,1.9,"60평 초과"]], // 예전 구간표(지금 계산에는 안 씀, pyMul 사용)
  ride:[[10000,.95,"이용객 적은 역"],[30000,1,"이용객 보통"],[60000,1.05,"이용객 많음"],[100000,1.1,"이용객 매우 많음"],[1e9,1.15,"대형 환승역 수준"]],
  dong:[[5,1.1,"서울 상위 5%"],[15,1.06,"서울 상위 5~15%"],[40,1.02,"서울 상위 15~40%"],[70,1,"서울 중간"],[90,.97,"서울 하위 10~30%"],[100,.94,"서울 하위 10%"]],
  type:[["mix","주거·오피스 혼합",1],["office","오피스 밀집",1.15],["hot","번화가·관광",1.25],["univ","대학가",.95],["home","주거 중심",.85]]
@@ -376,6 +376,8 @@ const CPIY={"cafe":{"2021":[99.81,99.47,100,100,99.53,100,100,100,103.14,99.54,1
 const PREV_W=.5; // 가정값: 이전 매장 기준 추정의 비중
 let prevAddr=null,prevCleared=false;
 function prevCpi(k,y,si){const I=IND[k];if(y>=2026)return I.cpiNow[si];if(y<=2020)return 100;return (CPIY[k][y]||[])[si]||I.cpi24[si];}
+// 매장 면적 배수(가정값): 25평 ×1.1을 기준으로 면적이 늘어나는 만큼보다 완만하게 늘어요. 5~200평 밖은 끝값으로 봐요.
+function pyMul(py){const p=Math.min(200,Math.max(5,py||25));return 1.1*Math.pow(p/25,.232);}
 function prevCalc(si){const k=$("c_pind").value,sale=parseFloat($("c_psale").value),y=+$("c_pyr").value,I=IND[k];
  if(!I||!(sale>0))return null;const t=I.tot[si];if(!t||!(t[0]>0)||!(t[1]>0))return null;
  const now=sale*I.cpiNow[si]/prevCpi(k,y,si),avg=t[1]/t[0]/12*100*I.cpiNow[si]/I.cpi24[si],raw=now/avg,idx=Math.min(3,Math.max(.3,raw));
@@ -390,7 +392,7 @@ function renderFactors(){$("factorTable").innerHTML=[
  ["역까지 거리",F.st.map(r=>`${r[0]>=1e9?"그 이상":r[0]+"m 이하"} ×${r[1]}`)],
  [`300m 안 ${IN.noun} 수`,F.n.map(r=>`${r[0]>=1e9?"10곳 이상":r[0]+"곳 이하"} ×${r[1]}`)],
  ["300m 안 대형 브랜드",F.br.map(r=>`${r[0]>=1e9?"3곳 이상":r[0]+"곳 이하"} ×${r[1]}`)],
- ["매장 면적",F.py.map(r=>`${r[2]} ×${r[1]}`)],
+ ["매장 면적 (면적보다 완만하게 늘어요)",[10,15,25,40,60,80,100,150].map(p=>`${p}평 ×${pyMul(p).toFixed(2)}`)],
  ["상권 유형",F.type.map(t=>`${t[1]} ×${t[2]}`)],
  ["범위",[`하단 ×${LOW}, 상단 ×${HIGH}`]]
 ].map(([k,v])=>`<p><strong>${k}</strong>: ${v.join(", ")}</p>`).join("");}
@@ -485,7 +487,7 @@ function calc(){
  const custom=parseFloat($("c_base").value);
  const st=parseFloat($("c_st").value)||0,n=parseFloat($("c_n").value)||0,br=parseFloat($("c_br").value)||0,py=parseFloat($("c_py").value)||25;
  const ty=F.type.find(t=>t[0]===$("c_type").value);
- const fs=pick(F.st,st),fn=pick(F.n,n),fb=pick(F.br,br),fp=pick(F.py,py);
+ const fs=pick(F.st,st),fn=pick(F.n,n),fb=pick(F.br,br),fp=[0,+pyMul(py).toFixed(2),`25평 ×1.1 기준, 면적이 늘어나는 만큼보다 완만하게 늘게 잡은 가정값${py<5||py>200?" (5~200평 밖은 끝값으로 계산)":""}`];
  const base=custom>0?custom:avgM;
  const steps=[[custom>0?"입력한 상권 점포당 월평균":`${s[1]} ${IN.noun} 점포당 월평균`,base,custom>0?"직접 입력한 값":`KOSIS 2024 ${IN.code} 매출액 ÷ 사업체수 ÷ 12 (2024년 가격)`]];
  let v=base;
