@@ -164,7 +164,6 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
  <div class="intro">
   <div class="hero">
    <h1><span class="iN">카페</span> 상권과 예상 매출</h1>
-   <div class="ind" id="ind" role="radiogroup" aria-label="업종"><button type="button" role="radio" data-k="cafe" aria-checked="true">카페</button><button type="button" role="radio" data-k="bakery" aria-checked="false">제과·베이커리</button><button type="button" role="radio" data-k="cvs" aria-checked="false">편의점</button></div>
    <p>주소를 넣으면 들어가는 조건: 시도 <span class="iN">카페</span> 평균 매출(국가통계) · <span class="iC">커피</span> 물가 · 가까운 역 거리 · 역 승하차(수도권) · 행정동 생활인구(서울) · 상권 유형(시군구 직장·거주인구) · 300m 안 <span class="iN">카페</span> 수 · 대형 브랜드 · 매장 면적(기본 25평) · 이전 매장 매출(넣었을 때)</p>
   </div>
   <div class="chips" id="recent"></div>
@@ -631,7 +630,7 @@ function render(d){
  renderBus(d.c?d.bus:undefined);
 }
 function renderRecent(){const r=store.get("sk2_recent")||[];$("recent").innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.addr)}</button>`).join("");}
-$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;if((d.ind||"cafe")!==IN.k)setInd(d.ind||"cafe",false);lastData=d;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=busSum(d.bus);lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);if(d.bus===undefined&&d.c)busStops(d.c.lat,d.c.lng,300).then(b=>{d.bus=b;lastBus=busSum(b);render(d);renderFlow();});const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
+$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;if((d.ind||"cafe")!=="cafe"){$("addr").value=d.addr;run(d.addr);return;}lastData=d;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=busSum(d.bus);lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);if(d.bus===undefined&&d.c)busStops(d.c.lat,d.c.lng,300).then(b=>{d.bus=b;lastBus=busSum(b);render(d);renderFlow();});const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
 $("f").addEventListener("submit",e=>{e.preventDefault();run($("addr").value);});
 function setInd(k,rerun){IN=IND[k]||IND.cafe;store.set("sk_ind",IN.k);
  SIDO.forEach((s,i)=>{const t=IN.tot[i];s[2]=t[0];s[3]=t[1];s[4]=t[2];s[5]=t[3];s[6]=IN.bins[i];CPI24[i]=IN.cpi24[i];CPINOW[i]=IN.cpiNow[i];});
@@ -643,8 +642,7 @@ function setInd(k,rerun){IN=IND[k]||IND.cafe;store.set("sk_ind",IN.k);
  const a=$("addr").value.trim();
  if(rerun&&a&&lastData){lastData=null;run(a);}else{if(rerun)setStatus(`${IN.noun} 기준으로 바꿨어요. 주소를 넣고 분석하기를 누르면 주변 점포를 찾아요.`);calc();}
 }
-$("ind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.k===IN.k)return;setInd(b.dataset.k,true);});
-{const k0=store.get("sk_ind");if(k0&&IND[k0]&&k0!=="cafe")setInd(k0,false);}
+{const k0=store.get("sk_ind");if(k0&&k0!=="cafe")store.set("sk_ind","cafe");}
 renderRecent();
 if(!(store.get("sk2_recent")||[]).length)$("addr").value="서울 종로구 세종대로 172";
 if(!KAKAO_KEY||/여기에/.test(KAKAO_KEY))setStatus(ERR.no_key);
