@@ -4,126 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>상권조사 매출예측</title>
+<meta name="claude:search" content="주소를 넣으면 주변 카페와 지하철역을 찾아 카페·음료점의 월 매출 범위를 추정하는 휴대폰용 상권조사 페이지예요. 맨 위에 예상 월매출이 크게 나오고, 입지·경쟁·배후인구·물가 카드와 지도가 이어져요. 국가통계(KOSIS) 매출과 수도권 역 승하차 자료를 쓰고, 보정 배수는 가정값이에요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mute:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--mintInk:light-dark(#0b0b0b,#b8f5d0);--panel:light-dark(#f5f5f5,#161616);--hero:light-dark(#b8f5d0,#0b0b0b);--heroInk:light-dark(#0b0b0b,#b8f5d0)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#545b60,#a7b4bb);--line:light-dark(#dde3e7,#27363e);--panel:light-dark(#f3f6f8,#16232a);--pale:light-dark(#e3ecf0,#1a2d37);--slate:light-dark(#2e6f8e,#86bdd8);--accent:light-dark(#e3120b,#ff5b50);--bus:light-dark(#b8860b,#e0b13c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk","Noto Sans KR",sans-serif;line-height:1.1;margin:0}
-.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-header.hero{background:var(--hero);color:var(--heroInk);padding:22px 0 26px;border-bottom:1px solid var(--line)}
-.hero h1{font-size:clamp(28px,7vw,44px);letter-spacing:-.01em}
-.hero p{margin:8px 0 16px;max-width:60ch}
-form{display:flex;gap:8px;flex-wrap:wrap}
-input,select,button{font:inherit;font-size:16px}
-input[type=text],input[type=number],select{min-height:46px;padding:10px 12px;border:1.5px solid currentColor;border-radius:10px;background:var(--bg);color:var(--ink)}
-#addr{flex:1 1 240px}
-button{min-height:46px;padding:10px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
-button.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
-button:disabled{opacity:.5}
-:focus-visible{outline:3px solid #2bd37a;outline-offset:2px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.chips button{min-height:36px;padding:6px 12px;font-size:14px;font-weight:500;background:transparent;color:inherit;border:1px solid currentColor}
-#status{margin-top:12px;font-size:14px;min-height:1.5em}
-.result{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-.big{padding:26px 0 18px;border-bottom:1px solid var(--line)}
-.big .label{font-size:14px;color:var(--mute)}
-.big .val{font-size:clamp(40px,11vw,72px);font-weight:700;line-height:1}
-.big .sub{margin-top:8px;color:var(--mute);font-size:15px}
-.tag{display:inline-block;background:var(--mint);color:#0b0b0b;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700}
-section{padding:22px 0;border-bottom:1px solid var(--line)}
-section h2{font-size:22px;margin-bottom:12px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
-.steps{display:grid;gap:10px}
-.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
-.step .bar{grid-column:1/-1;height:10px;background:var(--panel);border-radius:5px;overflow:hidden}
-.step .bar i{display:block;height:100%;background:var(--ink)}
-.step.final .bar i{background:#2bd37a}
-.step small{grid-column:1/-1;color:var(--mute);font-size:13px}
-.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.ctrls label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.ctrls label span.h{color:var(--ink);font-weight:500}
-.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.list .meta{grid-column:1/-1;font-size:13px;color:var(--mute)}
-.list a{color:inherit}
-.dist{height:6px;grid-column:1/-1;background:var(--panel);border-radius:3px;overflow:hidden}
-.dist i{display:block;height:100%;background:var(--ink)}
-.brand{font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);padding:1px 6px;border-radius:4px;margin-left:6px}
-.rows{display:grid;gap:6px}
-.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
-.row .b{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
-.row .b i{display:block;height:100%;background:var(--mute)}
-.row.on .b i{background:#2bd37a}.row.on{font-weight:700}
-.row .v{text-align:end}
-.note{font-size:14px;color:var(--mute)}
-.panel{background:var(--panel);border-radius:12px;padding:14px 16px}
-ul.plain{margin:6px 0 0;padding-left:1.2em}
-details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{font-family:inherit;line-height:1.25;margin:0}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+a{color:var(--slate)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
 .hidden{display:none}
-.kmap{height:min(72vw,440px);min-height:280px;background:var(--panel);border-radius:14px;overflow:hidden}
-.dot{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:#8a8a8a;box-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer;padding:0;min-height:0}
-.dot.b{background:#0b0b0b;width:16px;height:16px}.dot.s{background:#ff7a1a;border-radius:3px}.dot.p{background:#1f6fd1;width:11px;height:11px;border-width:1.5px}.dot.o{background:#2bd37a;width:20px;height:20px;border:3px solid #0b0b0b}
+.note{font-size:14px;color:var(--mute)}
+/* 상단 고정 주소창 */
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px light-dark(rgba(18,18,18,.06),rgba(0,0,0,.35))}
+.top .wrap{padding-top:10px;padding-bottom:10px}
+#f{display:flex;gap:8px}
+#addr{flex:1 1 auto;min-height:50px;padding:0 14px;font-size:17px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel)}
+#addr::placeholder{color:var(--mute)}
+#addr:focus{outline:none;border-color:var(--slate);background:var(--bg)}
+#go{flex:none;min-height:50px;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;white-space:nowrap}
+/* 소개 */
+.intro{padding:18px 0 0}
+.intro h1{font-size:clamp(26px,7vw,34px);letter-spacing:-.02em;font-weight:800}
+.intro p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips:empty{display:none}
+.chips button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status{font-size:15px;line-height:1.5}
+#status:not(:empty){margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--panel)}
+/* 결과 첫 화면 */
+.answer{margin-top:16px;padding:20px 18px 18px;border-radius:18px;background:var(--pale)}
+.answer .label{font-size:15px;font-weight:700;color:var(--slate)}
+.answer .mid{font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px}
+.answer .range{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:20px;font-weight:700}
+.answer .range span{font-size:15px;font-weight:500;color:var(--mute)}
+.answer .sub{margin-top:8px;font-size:15px;line-height:1.55;color:var(--mute)}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+@media(min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card h3{font-size:16px;font-weight:700;color:var(--mute)}
+.card .x{flex:none;font-size:15px;font-weight:800;color:var(--slate)}
+.card .main{font-size:26px;font-weight:800;line-height:1.3;margin:4px 0 0;letter-spacing:-.01em}
+.card .why{margin-top:2px;font-size:14px;color:var(--mute)}
+.card .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0 0;margin-top:10px;border-top:1px solid var(--line);font-size:15px}
+.card .r .k{color:var(--mute)}
+.card .r .v{font-weight:700;text-align:end}
+.card .r .s{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:2px}
+/* 지도 */
+.sec{padding-top:26px}
+.sec h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:21px;font-weight:800;margin-bottom:12px}
+.sec h2 small{font-size:14px;font-weight:500;color:var(--mute)}
+.kmap{position:relative;isolation:isolate;height:min(92vw,460px);min-height:300px;border-radius:16px;overflow:hidden;background:var(--panel)}
+.map{isolation:isolate;border-radius:16px;overflow:hidden;background:var(--panel);touch-action:manipulation}
+.dot{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:#8a9399;box-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer;padding:0;min-height:0}
+.dot.b{background:#121212;width:16px;height:16px}.dot.s{background:#2e6f8e;border-radius:3px;width:16px;height:16px}.dot.p{background:#b8860b;width:11px;height:11px;border-width:1.5px}.dot.o{background:#e3120b;width:22px;height:22px;border:3px solid #fff;box-shadow:0 0 0 2px #121212}
 .dot.big{transform:scale(1.4)}
 #map{display:block;width:100%;height:auto}
 #map .ring{fill:none;stroke:var(--mute);stroke-dasharray:4 5;stroke-width:1.2}
 #map .ring2{fill:none;stroke:var(--line);stroke-width:1}
-#map text{font:12px "Noto Sans KR",sans-serif;fill:var(--ink)}
+#map text{font:13px "Noto Sans KR",system-ui,sans-serif;fill:var(--ink)}
 #map .lab{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
 #map .mut{fill:var(--mute)}
 #map .pin{cursor:pointer}
-#map .pin:focus{outline:none}#map .pin:focus circle,#map .pin:focus rect{stroke:#2bd37a;stroke-width:3}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
-.lg{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.lg.o{background:#2bd37a;outline:2px solid var(--ink)}.lg.c{background:var(--mute)}.lg.b{background:var(--ink)}.lg.s{background:#ff7a1a;border-radius:2px}.lg.p{background:#1f6fd1;width:9px;height:9px}
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
-.kpi{background:var(--panel);border-radius:12px;padding:12px 14px;min-width:0}
-.kpi .k{font-size:13px;color:var(--mute)}
-.kpi .v{font-size:clamp(20px,5vw,26px);font-weight:700;font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}
-.kpi .s{font-size:13px;color:var(--mute)}
-.kpi.on{background:#b8f5d0;color:#0a0a0a}.kpi.on .k,.kpi.on .s{color:#1f3d2b}
-a{color:inherit}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#map .pin:focus{outline:none}#map .pin:focus circle,#map .pin:focus rect{stroke:var(--accent);stroke-width:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mute)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.lg.o{background:#e3120b;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}.lg.c{background:var(--mute)}.lg.b{background:var(--ink)}.lg.s{background:var(--slate);border-radius:2px}.lg.p{background:var(--bus);width:9px;height:9px}
+.panel{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:15px}
+#mapInfo{margin-top:10px}
+/* 접는 상세 */
+.folds{margin-top:26px;border-top:1px solid var(--line)}
+details.fold{border-bottom:1px solid var(--line)}
+details.fold>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 2px;font-size:17px;font-weight:700;cursor:pointer}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .t{flex:1 1 auto}
+details.fold>summary .s{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+details.fold>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4px 0;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
+details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+details.fold>.in{padding:2px 0 20px}
+details.fold h3{font-size:16px;font-weight:700;margin:18px 0 10px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+details.fold h3 small{font-size:14px;font-weight:500;color:var(--mute)}
+details.sub{margin-top:10px}
+details.sub>summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;color:var(--slate);cursor:pointer}
+ul.plain{margin:6px 0 0;padding-left:1.2em}
+ul.plain li{margin:4px 0}
+.two{display:grid;gap:12px}
+/* 조건 입력 */
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 12px}
+.ctrls label{display:grid;gap:4px;font-size:14px;color:var(--mute);align-content:start}
+.ctrls label span.h{color:var(--ink);font-weight:500;font-size:15px}
+.ctrls input,.ctrls select{min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.ctrls input:focus,.ctrls select:focus{outline:none;border-color:var(--slate)}
+/* 계산 과정, 목록, 시도 */
+.steps{display:grid;gap:14px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:15px}
+.step b{font-size:16px}
+.step .bar{grid-column:1/-1;height:8px;background:var(--panel);border-radius:4px;overflow:hidden}
+.step .bar i{display:block;height:100%;background:var(--slate)}
+.step.final{font-weight:700}.step.final .bar i{background:var(--accent)}
+.step small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.list{display:grid;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.list li:last-child{border-bottom:0}
+.list .meta{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.list a{color:inherit}
+.dist{height:6px;grid-column:1/-1;background:var(--panel);border-radius:3px;overflow:hidden}
+.dist i{display:block;height:100%;background:var(--slate)}
+.brand{font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);padding:1px 6px;border-radius:4px;margin-left:6px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px}
+.row .b{height:12px;background:var(--panel);border-radius:3px;overflow:hidden}
+.row .b i{display:block;height:100%;background:light-dark(#b9c6cd,#4a5a62)}
+.row.on .b i{background:var(--accent)}.row.on{font-weight:700}
+.row .v{text-align:end}
+.tag{display:inline-block;background:var(--pale);color:var(--ink);padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700}
+.src{margin:18px 0 40px;line-height:1.6}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="hero">
+<header class="top">
  <div class="wrap">
-  <h1>주소 하나로 보는<br>카페 상권과 예상 매출</h1>
-  <p>주소를 넣으면 카카오 지도에 주변 카페와 지하철역을 찍고, 국가통계 카페 매출을 기준으로 월 매출 범위를 추정해요.</p>
-  <form id="f" autocomplete="off">
-   <input id="addr" type="text" placeholder="예: 서울 종로구 세종대로 172" aria-label="주소">
+  <form id="f" autocomplete="off" role="search">
+   <input id="addr" type="text" enterkeyhint="search" placeholder="주소 입력 (예: 세종대로 172)" aria-label="주소">
    <button id="go" type="submit">분석하기</button>
   </form>
-  <div class="chips" id="recent"></div>
-  <div id="status" role="status" aria-live="polite"></div>
  </div>
 </header>
 
 <main class="wrap">
- <div class="result">
-  <div class="big">
-   <div class="label" id="bigLabel">예상 월 매출 (카페·음료점, 추정)</div>
-   <div class="val num" id="bigVal">—</div>
-   <div class="sub" id="bigSub">주소를 넣으면 계산해요. 아래 조건은 직접 바꿔도 돼요.</div>
-  </div>
+ <div class="intro">
+  <h1>카페 상권과 예상 매출</h1>
+  <p>주소를 넣으면 카카오 지도에 주변 카페와 지하철역을 찍고, 국가통계 카페 매출을 기준으로 월 매출 범위를 추정해요.</p>
+  <div class="chips" id="recent"></div>
+  <div id="status" role="status" aria-live="polite"></div>
+ </div>
 
-  <section id="mapSec">
-   <h2>주변 지도 <small class="note" id="mapCap"></small></h2>
+ <section class="answer" aria-labelledby="bigLabel">
+  <div class="label" id="bigLabel">예상 월 매출 · 카페·음료점 추정</div>
+  <div class="mid num" id="bigMid">—</div>
+  <div class="range"><span>예상 범위</span><b class="num" id="bigVal">—</b></div>
+  <div class="sub" id="bigSub">주소를 넣으면 계산해요. 아래 조건 바꾸기에서 직접 바꿔도 돼요.</div>
+ </section>
+
+ <div class="cards" id="kpis"></div>
+
+ <section id="mapSec" class="sec">
+  <h2>주변 지도 <small id="mapCap"></small></h2>
    <div id="kmap" class="kmap"><p class="note" style="padding:16px">주소를 분석하면 여기에 지도가 나와요.</p></div>
-   <div class="legend note"><span><i class="lg o"></i>입력 주소</span><span><i class="lg c"></i>카페</span><span><i class="lg b"></i>대형 브랜드</span><span><i class="lg s"></i>지하철역</span><span><i class="lg p"></i>버스정류장</span><span>원: 반경 300m</span></div>
+   <div class="legend"><span><i class="lg o"></i>입력 주소</span><span><i class="lg c"></i>카페</span><span><i class="lg b"></i>대형 브랜드</span><span><i class="lg s"></i>지하철역</span><span><i class="lg p"></i>버스정류장</span><span>원: 반경 300m</span></div>
    <div id="mapInfo" class="panel" style="margin-top:10px">점을 누르면 이름과 거리가 나와요.</div>
-  </section>
+ </section>
 
-  <section>
-   <div class="cols">
-    <div>
-     <h2>조건</h2>
+ <div class="folds">
+  <details class="fold">
+   <summary><span class="t"><span id="compTitle">주변 카페</span><span class="s">이름, 거리, 대형 브랜드 여부</span></span></summary>
+   <div class="in"><ul class="list" id="comp"><li class="note">아직 찾은 곳이 없어요.</li></ul></div>
+  </details>
+  <details class="fold">
+   <summary><span class="t">가까운 지하철역<span class="s">거리와 하루 승하차</span></span></summary>
+   <div class="in"><ul class="list" id="sta"><li class="note">아직 찾은 곳이 없어요.</li></ul></div>
+  </details>
+  <details class="fold">
+   <summary><span class="t"><span id="busTitle">가까운 버스정류장</span><span class="s">위치만 표시, 매출에는 안 씀</span></span></summary>
+   <div class="in"><ul class="list" id="bus"><li class="note">아직 찾은 곳이 없어요.</li></ul>
+   <p class="note">수도권(서울·경기·인천) 정류장만 들어 있어요. 반경 300m, 직선 거리예요. 위치만 보여 드려요. 매출 계산에는 버스 승하차를 쓰지 않아요.</p></div>
+  </details>
+  <details class="fold">
+   <summary><span class="t">조건 바꾸기<span class="s">역 거리, 카페 수, 상권 유형, 면적 등</span></span></summary>
+   <div class="in">
      <div class="ctrls">
       <label><span class="h">시도</span><select id="c_sido"></select></label>
       <label><span class="h">가장 가까운 역까지 직선 (m)</span><input id="c_st" type="number" inputmode="numeric" min="0" step="10" value="400"></label>
@@ -134,23 +192,13 @@ a{color:inherit}
       <label><span class="h">매장 면적 (평)</span><input id="c_py" type="number" inputmode="numeric" min="3" value="25"></label>
       <label style="grid-column:1/-1"><span class="h">이 상권 카페 점포당 월평균 매출 (만원, 선택)</span><input id="c_base" type="number" inputmode="numeric" min="0" placeholder="상권분석서비스 값이 있으면 입력"><small>입력하면 시도 평균 대신 이 값을 기준으로 써요. 상권 유형 보정은 빠져요.</small></label>
      </div>
-    </div>
-    <div>
-     <h2>계산 과정</h2>
-     <div class="steps" id="steps"></div>
-    </div>
-   </div>
-  </section>
-
-  <section id="flowSec">
-   <h2>유동인구·배후인구 <small class="note" id="sggName"></small></h2>
+    <h3>배후인구 지역 <small id="sggName"></small></h3>
    <div class="ctrls" style="margin-bottom:12px">
     <label><span class="h">시군구</span><select id="c_sgg"></select></label>
     <label><span class="h">일평균 유동인구 (명, 선택)</span><input id="c_flow" type="number" inputmode="numeric" min="0" placeholder="조회한 값이 있으면 입력"></label>
    </div>
-   <div class="kpis" id="kpis"></div>
-   <p class="note" id="flowWhy"></p>
-   <details>
+      <p class="note hidden" id="flowWhy"></p>
+   <details class="sub">
     <summary>유동인구를 어디서 확인하나요?</summary>
     <ul class="plain note">
      <li>전국: <a href="https://bigdata.sbiz.or.kr">소상공인365</a> 상권분석에서 지점을 고르면 유동인구를 볼 수 있어요. 메뉴 이름과 기준은 사이트에서 다시 확인이 필요합니다.</li>
@@ -158,36 +206,23 @@ a{color:inherit}
      <li>값을 넣으면 이 화면에 함께 표시돼요. 매출 계산에는 넣지 않아요. 유동인구가 몇 명일 때 매출이 얼마나 달라지는지 근거로 쓸 공개 기준이 없어서예요.</li>
     </ul>
    </details>
-  </section>
-
-  <section>
-   <div class="cols">
-    <div>
-     <h2 id="compTitle">주변 카페</h2>
-     <ul class="list" id="comp"><li class="note">아직 찾은 곳이 없어요.</li></ul>
-    </div>
-    <div>
-     <h2>가까운 지하철역</h2>
-     <ul class="list" id="sta"><li class="note">아직 찾은 곳이 없어요.</li></ul>
-    </div>
    </div>
-  </section>
-
-  <section>
-   <h2 id="busTitle">가까운 버스정류장</h2>
-   <ul class="list" id="bus"><li class="note">아직 찾은 곳이 없어요.</li></ul>
-   <p class="note">수도권(서울·경기·인천) 정류장만 들어 있어요. 반경 300m, 직선 거리예요. 위치만 보여 드려요. 매출 계산에는 버스 승하차를 쓰지 않아요.</p>
-  </section>
-
-  <section>
-   <h2>시도별 카페·음료점 점포당 월평균 매출 (2026년 11월 가격)</h2>
+  </details>
+  <details class="fold">
+   <summary><span class="t">계산 과정<span class="s">기준 매출에 배수를 차례로 곱한 과정</span></span></summary>
+   <div class="in"><div class="steps" id="steps"></div></div>
+  </details>
+  <details class="fold">
+   <summary><span class="t">시도별 점포당 월평균 매출<span class="s">2026년 11월 가격 기준</span></span></summary>
+   <div class="in">
    <div class="rows" id="sidoRows"></div>
    <p class="note">2026년 11월 가격 기준으로 바꾼 값이에요. 시도별 커피(외식) 소비자물가지수가 2024년 평균 대비 오른 만큼 곱했어요. 물가는 가격만 반영하고 손님 수 변화는 반영하지 않아요. 국가데이터처 서비스업조사 2024년, 비알코올 음료점업(커피전문점 포함). 연 매출액을 사업체수로 나눈 뒤 12로 나눈 평균이에요. 매출이 큰 소수 점포 때문에 평균이 중간값보다 높게 나와요.</p>
-  </section>
-
-  <section>
-   <h2>이 페이지가 하는 것과 못 하는 것</h2>
-   <div class="cols">
+   </div>
+  </details>
+  <details class="fold">
+   <summary><span class="t">이 페이지가 하는 것과 못 하는 것</span></summary>
+   <div class="in">
+   <div class="two">
     <div class="panel">
      <strong>실시간으로 하는 것</strong>
      <ul class="plain">
@@ -215,16 +250,14 @@ a{color:inherit}
      </ul>
     </div>
    </div>
-  </section>
-
-  <section>
-   <details>
-    <summary>보정 배수 전체 보기</summary>
-    <div id="factorTable" class="note"></div>
-   </details>
-   <p class="note">출처: 국가통계포털 KOSIS, 「서비스업조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업별 총괄</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9003&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업/매출액규모별 현황</a>. 「주민등록인구현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">행정구역(시군구)별, 성별 인구수</a>, 「사업체노동실태현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM75&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(8개시) 사업체수 및 종사자수</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM78&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(9개도) 사업체수 및 종사자수</a>. 「소비자물가조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">지출목적별 소비자물가지수(품목포함, 2020=100)</a>, 커피(외식). 지하철 승하차: 서울 열린데이터광장, 「서울시 지하철호선별 역별 승하차 인원 정보」 (2026년 11월); 인천교통공사, 「역별일별 이용인원현황」 (2026년 6월분, 2026년 6월 30일 기준 파일). 버스정류장 위치: 공공데이터포털, <a href="https://www.data.go.kr/data/15067528/fileData.do">국토교통부_전국 버스정류장 위치정보</a> (2026년 11월 9일 수집). 장소와 지도: 카카오 지도 API. KOSIS 수치를 바탕으로 한 추정은 참고용이며 국가데이터처의 공식 입장이 아니에요.</p>
-  </section>
+   </div>
+  </details>
+  <details class="fold">
+   <summary><span class="t">보정 배수 전체 보기<span class="s">제가 정한 가정값이에요</span></span></summary>
+   <div class="in"><div id="factorTable" class="note"></div></div>
+  </details>
  </div>
+ <p class="note src">출처: 국가통계포털 KOSIS, 「서비스업조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업별 총괄</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9003&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업/매출액규모별 현황</a>. 「주민등록인구현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">행정구역(시군구)별, 성별 인구수</a>, 「사업체노동실태현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM75&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(8개시) 사업체수 및 종사자수</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM78&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(9개도) 사업체수 및 종사자수</a>. 「소비자물가조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">지출목적별 소비자물가지수(품목포함, 2020=100)</a>, 커피(외식). 지하철 승하차: 서울 열린데이터광장, 「서울시 지하철호선별 역별 승하차 인원 정보」 (2026년 11월); 인천교통공사, 「역별일별 이용인원현황」 (2026년 6월분, 2026년 6월 30일 기준 파일). 버스정류장 위치: 공공데이터포털, <a href="https://www.data.go.kr/data/15067528/fileData.do">국토교통부_전국 버스정류장 위치정보</a> (2026년 11월 9일 수집). 장소와 지도: 카카오 지도 API. KOSIS 수치를 바탕으로 한 추정은 참고용이며 국가데이터처의 공식 입장이 아니에요.</p>
 </main>
 
 <script src="config.js"></script>
@@ -330,22 +363,37 @@ function renderBus(b){
 function renderFlow(){
  const si=+$("c_sido").value,sh=SIDO[si]?SIDO[si][1]:"",g=$("c_sgg").value,v=g&&POP[sh]?POP[sh][g]:null,flow=parseFloat($("c_flow").value);
  $("sggName").textContent=g?`${sh} ${g}`:"";
- const k=[];
- if(!v){k.push(`<div class="kpi"><div class="k">시군구</div><div class="v">—</div><div class="s">주소로 찾거나 위에서 골라 주세요</div></div>`);$("flowWhy").textContent="";}
+ const R=(k,val,sub)=>`<div class="r"><span class="k">${k}</span><span class="v num">${val}</span>${sub?`<span class="s">${sub}</span>`:""}</div>`;
+ const card=(t,x,main,why,rows)=>`<article class="card"><div class="hd"><h3>${t}</h3>${x?`<span class="x num">${x}</span>`:""}</div><div class="main num">${main}</div>${why?`<div class="why">${why}</div>`:""}${rows.join("")}</article>`;
+ const mx=f=>"매출 ×"+(+f.toFixed(2));
+ const custom=parseFloat($("c_base").value)>0;
+ // 입지
+ const st=parseFloat($("c_st").value)||0,fs=pick(F.st,st),rv=$("c_ride").value.trim(),ride=rv===""?null:parseFloat(rv);
+ const fr=ride>0?pick(F.ride,ride):null,loc=[];
+ loc.push(R("하루 승하차 (500m 안 역)",lastRide?(lastRide.v?fmtN(lastRide.v)+"명":"역 없음"):(ride>0?fmtN(ride)+"명":"반영 안 함"),lastRide?`${RIDE_MONTH} 평균${lastRide.used.some(x=>RIDE_INC.includes(x))?" (인천교통공사 노선은 "+RIDE_INC_MONTH+")":""}${lastRide.used.length?", "+esc(lastRide.used.join("·")):""}${lastRide.miss.length?" · 자료 없는 역: "+esc(lastRide.miss.join("·")):""}`:(fr?fr[2]:"수도권 밖이거나 값을 비워 뒀어요")));
+ if(lastBus)loc.push(R("300m 안 버스정류장",`${lastBus.n}곳`,lastBus.first?esc(lastBus.first.name)+" "+lastBus.first.line.toLocaleString("ko-KR")+"m, 직선":"가까운 정류장 없음"));
+ const k=[card("입지 · 역",mx(fs[1]*(fr?fr[1]:1)),`역까지 ${Math.round(st).toLocaleString("ko-KR")}m`,lastStation?`${esc(lastStation.name)}, 직선 · ${fs[2]}`:fs[2],loc)];
+ // 경쟁
+ const n=parseFloat($("c_n").value)||0,br=parseFloat($("c_br").value)||0,fn=pick(F.n,n),fb=pick(F.br,br);
+ k.push(card("경쟁 · 카페",mx(fn[1]*fb[1]),`300m 안 카페 ${n}곳`,fn[2],[R("대형 브랜드",`${br}곳`,fb[2])]));
+ // 배후
+ const ty=F.type.find(t=>t[0]===$("c_type").value),back=[];let why="";
+ if(!v){back.push(R("시군구","—","주소로 찾거나 조건 바꾸기에서 골라 주세요"));$("flowWhy").textContent="";}
  else{
   const [res,work]=v;
-  k.push(`<div class="kpi"><div class="k">거주인구</div><div class="v num">${res?fmtN(res)+"명":"없음"}</div><div class="s">주민등록 2026.11</div></div>`);
-  k.push(`<div class="kpi"><div class="k">직장인구</div><div class="v num">${work?fmtN(work)+"명":"없음"}</div><div class="s">${work?"사업체 종사자 2024":"이 구는 2024 통계가 옛 행정구역 기준이라 없어요"}</div></div>`);
+  back.push(R("거주인구",res?fmtN(res)+"명":"없음","주민등록 2026.11"));
+  back.push(R("직장인구",work?fmtN(work)+"명":"없음",work?"사업체 종사자 2024":"이 구는 2024 통계가 옛 행정구역 기준이라 없어요"));
   if(res&&work){const r=work/res,rank=RATIOS.filter(x=>x>r).length,top=Math.max(1,Math.round((rank+1)/RATIOS.length*100)),sg=suggestType(r),tn=F.type.find(t=>t[0]===sg[0])[1];
-   k.push(`<div class="kpi on"><div class="k">낮 시간 인구 비율</div><div class="v num">${r.toFixed(2)}</div><div class="s">직장÷거주, 전국 시군구 상위 ${top}% (전국 ${NAT_RATIO.toFixed(2)})</div></div>`);
-   k.push(`<div class="kpi"><div class="k">제안 상권 유형</div><div class="v" style="font-size:20px">${esc(tn)}</div><div class="s">${$("c_type").value===sg[0]?"조건에 반영됨":"조건과 다름, 위에서 바꿀 수 있어요"}</div></div>`);
+   back.push(R("낮 시간 인구 비율",r.toFixed(2),`직장÷거주, 전국 시군구 상위 ${top}% (전국 ${NAT_RATIO.toFixed(2)})`));
+   back.push(R("제안 상권 유형",esc(tn),$("c_type").value===sg[0]?"조건에 반영됨":"조건과 달라요. 조건 바꾸기에서 바꿀 수 있어요"));
    $("flowWhy").textContent=`${sg[1]} 구 전체 기준이라 실제 매장 앞 골목과는 다를 수 있어요. 공장·물류 지역은 직장인구가 많아도 카페 수요가 오피스와 달라요.`;}
   else $("flowWhy").textContent="거주·직장인구 중 하나가 없어 비율을 계산하지 않았어요.";
+  why=esc($("flowWhy").textContent);
  }
- if(flow>0)k.push(`<div class="kpi"><div class="k">일평균 유동인구 (입력값)</div><div class="v num">${fmtN(flow)}명</div><div class="s">직접 입력, 매출 계산에는 안 씀</div></div>`);
- if(lastStation)k.push(`<div class="kpi"><div class="k">가장 가까운 역</div><div class="v num">${lastStation.m.toLocaleString("ko-KR")}m</div><div class="s">${esc(lastStation.name)}, 직선</div></div>`);
- if(lastRide)k.push(`<div class="kpi"><div class="k">500m 안 역 하루 승하차</div><div class="v num">${lastRide.v?fmtN(lastRide.v)+"명":"역 없음"}</div><div class="s">${RIDE_MONTH} 평균${lastRide.used.some(x=>RIDE_INC.includes(x))?" (인천교통공사 노선은 "+RIDE_INC_MONTH+")":""}${lastRide.used.length?", "+esc(lastRide.used.join("·")):""}${lastRide.miss.length?" · 자료 없는 역: "+esc(lastRide.miss.join("·")):""}</div></div>`);
- if(lastBus)k.push(`<div class="kpi"><div class="k">300m 안 버스정류장</div><div class="v num">${lastBus.n}곳</div><div class="s">${lastBus.first?esc(lastBus.first.name)+" "+lastBus.first.line.toLocaleString("ko-KR")+"m, 직선":"가까운 정류장 없음"}</div></div>`);
+ if(flow>0)back.push(R("일평균 유동인구 (입력값)",fmtN(flow)+"명","직접 입력, 매출 계산에는 안 씀"));
+ k.push(card("배후 · "+(g?esc(`${sh} ${g}`):"인구"),custom?"":mx(ty[2]),esc(ty[1]),why,back));
+ // 물가
+ k.push(custom?card("물가","","반영 안 함","직접 입력한 기준 매출을 그대로 써요",[]):card("물가 · 커피(외식)",mx(cpiMul(si)),`${esc(SIDO[si][1])} ${(cpiMul(si)*100-100).toFixed(1)}% 올랐어요`,`2024년 평균 ${CPI24[si]} → ${CPI_MONTH} ${CPINOW[si]}`,[]));
  $("kpis").innerHTML=k.join("");
 }
 function pctl(si,annualM){ // 해당 시도 매출규모 분포에서 하위 몇 %인지
@@ -380,8 +428,9 @@ function calc(){
  $("steps").innerHTML=steps.map((x,i)=>`<div class="step${i===steps.length-1?" final":""}"><span>${esc(x[0])}</span><b class="num">${won(x[1])}원</b><div class="bar"><i style="width:${(x[1]/max*100).toFixed(1)}%"></i></div><small>${esc(x[2])}</small></div>`).join("");
  const lo=v*LOW,hi=v*HIGH;
  $("bigVal").textContent=`${won(lo)}~${won(hi)}원`;
+ $("bigMid").textContent=`${won(v)}원`;
  const p=pctl(si,v*12/100/(custom>0?1:cpiMul(si))); // 분포는 2024년 값이라 물가 반영분을 빼고 비교
- $("bigSub").textContent=`중심값 월 ${won(v)}원 (연 ${won(v*12)}원). ${s[0]} 카페·음료점 중 매출 상위 약 ${Math.max(1,Math.round(100-p))}% 수준이에요.`;
+ $("bigSub").textContent=`연 ${won(v*12)}원. ${s[0]} 카페·음료점 중 매출 상위 약 ${Math.max(1,Math.round(100-p))}% 수준이에요. 범위는 중심값의 ${Math.round(LOW*100)}~${Math.round(HIGH*100)}%예요.`;
  renderSido(si);
  store.set("sk_ctrl",{rd:$("c_ride").value,si,st,n,br,py,ty:ty[0],c:$("c_base").value,g:$("c_sgg").value,fl:$("c_flow").value});
  renderFlow();
@@ -463,7 +512,7 @@ async function drawMap(d){
  const el=$("kmap"),ctr=new k.maps.LatLng(d.c.lat,d.c.lng);
  if(!kmap){el.innerHTML="";kmap=new k.maps.Map(el,{center:ctr,level:4});kmap.addControl(new k.maps.ZoomControl(),k.maps.ControlPosition.RIGHT);}
  layers.forEach(x=>x.setMap(null));layers=[];
- layers.push(new k.maps.Circle({center:ctr,radius:300,strokeWeight:2,strokeColor:"#2bd37a",strokeOpacity:.9,strokeStyle:"dash",fillColor:"#2bd37a",fillOpacity:.08,map:kmap}));
+ layers.push(new k.maps.Circle({center:ctr,radius:300,strokeWeight:2,strokeColor:"#e3120b",strokeOpacity:.9,strokeStyle:"dash",fillColor:"#e3120b",fillOpacity:.08,map:kmap}));
  const dot=(p,kind)=>{const b=document.createElement("button");b.type="button";b.className="dot "+kind;b.title=p.name;b.setAttribute("aria-label",p.name);b.addEventListener("click",()=>info(p,kind));
   const o=new k.maps.CustomOverlay({position:new k.maps.LatLng(p.lat,p.lng),content:b,yAnchor:.5,xAnchor:.5,zIndex:kind==="o"?5:kind==="s"?4:kind==="b"?3:2});o.setMap(kmap);layers.push(o);};
  d.cafes.forEach(p=>dot(p,brandOf(p)?"b":"c"));(d.bus||[]).forEach(p=>dot(p,"p"));d.stations.forEach(p=>dot(p,"s"));dot({name:d.c.name,lat:d.c.lat,lng:d.c.lng},"o");
@@ -488,6 +537,7 @@ renderRecent();
 if(!(store.get("sk2_recent")||[]).length)$("addr").value="서울 종로구 세종대로 172";
 if(!KAKAO_KEY||/여기에/.test(KAKAO_KEY))setStatus(ERR.no_key);
 }
+$("f").addEventListener("submit",()=>{$("addr").blur();window.scrollTo({top:0,behavior:"smooth"});});
 </script>
 </body>
 </html>
