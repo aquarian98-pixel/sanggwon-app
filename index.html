@@ -35,10 +35,10 @@ button:disabled{opacity:.55;cursor:default}
 .intro{padding:14px 0 0}
 .intro h1{font-size:clamp(24px,6.6vw,34px);letter-spacing:-.02em;font-weight:800}
 .intro p{margin:4px 0 0;font-size:14px;color:var(--mute)}
-.chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px}
 .chips::-webkit-scrollbar{display:none}
 .chips:empty{display:none}
-.chips button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips button{flex:none;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13px;font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #status{font-size:14px;line-height:1.5;color:var(--mute)}
 #status:not(:empty){margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--panel)}
 /* 결과 첫 화면 */
@@ -132,12 +132,21 @@ ul.plain li{margin:4px 0}
 .hero{margin:0 -16px;padding:18px 16px 16px;background:#00704a;color:#fff}
 @media(min-width:640px){.hero{margin:0;border-radius:16px}}
 .intro .hero h1{color:#fff}
+.ind{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}.ind button{flex:1 1 auto;min-height:40px;padding:8px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:transparent;color:#fff;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}.ind button[aria-checked="true"]{background:#fff;color:#00704a;border-color:#fff}.ind button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .intro .hero p{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:rgba(255,255,255,.9)}
 details.change{margin-top:10px;border:1.5px solid #00704a;border-radius:14px;padding:0 12px;background:var(--bg)}
 details.change>summary{min-height:52px;color:light-dark(#00704a,#7fd1ab)}
 details.change>summary .s{color:var(--mute)}
 details.change>summary::after{border-color:light-dark(#00704a,#7fd1ab)}
 details.change>.in{padding-bottom:14px}
+section.change{margin-top:10px;border:1.5px solid #00704a;border-radius:14px;padding:12px 12px 14px;background:var(--bg)}
+section.change h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 10px;font-size:17px;font-weight:800;color:light-dark(#00704a,#7fd1ab)}
+section.change h2 small{font-size:13px;font-weight:500;color:var(--mute)}
+section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prev{margin-top:14px;padding-top:12px;border-top:1px dashed light-dark(#b9cbc2,#3d5248)}
+.prev h3{margin:0 0 10px;font-size:15px;font-weight:800;color:var(--ink)}
+.prev h3 small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--mute)}
+.prev .note{margin:8px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -154,32 +163,44 @@ details.change>.in{padding-bottom:14px}
 <main class="wrap">
  <div class="intro">
   <div class="hero">
-   <h1>카페 상권과 예상 매출</h1>
-   <p>주소를 넣으면 들어가는 조건: 시도 카페 평균 매출(국가통계) · 커피 물가 · 가까운 역 거리 · 역 승하차(수도권) · 행정동 생활인구(서울) · 상권 유형(시군구 직장·거주인구) · 300m 안 카페 수 · 대형 브랜드 · 매장 면적(기본 25평)</p>
+   <h1><span class="iN">카페</span> 상권과 예상 매출</h1>
+   <div class="ind" id="ind" role="radiogroup" aria-label="업종"><button type="button" role="radio" data-k="cafe" aria-checked="true">카페</button><button type="button" role="radio" data-k="bakery" aria-checked="false">제과·베이커리</button><button type="button" role="radio" data-k="cvs" aria-checked="false">편의점</button></div>
+   <p>주소를 넣으면 들어가는 조건: 시도 <span class="iN">카페</span> 평균 매출(국가통계) · <span class="iC">커피</span> 물가 · 가까운 역 거리 · 역 승하차(수도권) · 행정동 생활인구(서울) · 상권 유형(시군구 직장·거주인구) · 300m 안 <span class="iN">카페</span> 수 · 대형 브랜드 · 매장 면적(기본 25평) · 이전 매장 매출(넣었을 때)</p>
   </div>
   <div class="chips" id="recent"></div>
   <div id="status" role="status" aria-live="polite"></div>
  </div>
 
  <section class="answer" aria-labelledby="bigLabel">
-  <div class="label" id="bigLabel">예상 월 매출 · 카페·음료점 추정</div>
+  <div class="label" id="bigLabel">예상 월 매출 · <span class="iS">카페·음료점</span> 추정</div>
   <div class="mid num" id="bigMid">—</div>
   <div class="range"><span>예상 범위</span><b class="num" id="bigVal">—</b></div>
-  <div class="sub" id="bigSub">주소를 넣으면 계산해요. 바로 아래 조건 바꾸기에서 직접 바꿔도 돼요.</div>
+  <div class="sub" id="bigSub">주소를 넣으면 계산해요. 면적·<span class="iN">카페</span> 수·상권 유형은 바로 아래에서 바꿀 수 있어요.</div>
  </section>
 
-  <details class="fold change" id="chg">
-   <summary><span class="t">조건 바꾸기<span class="s">역 거리, 카페 수, 상권 유형, 면적 등</span></span></summary>
-   <div class="in">
+  <section class="change" id="chg" aria-labelledby="chgT">
+   <h2 id="chgT">조건 바꾸기 <small><span class="iN">카페</span> 수와 상권 유형은 주소로 자동 입력돼요. 바꾸면 바로 다시 계산해요.</small></h2>
+   <div class="ctrls">
+      <label><span class="h">매장 면적 (평)</span><input id="c_py" type="number" inputmode="numeric" min="3" value="25"></label>
+      <label><span class="h">300m 안 <span class="iN">카페</span> 수</span><input id="c_n" type="number" inputmode="numeric" min="0" value="4"></label>
+      <label><span class="h">300m 안 대형 <span class="iN">카페</span> 수</span><input id="c_br" type="number" inputmode="numeric" min="0" value="1"></label>
+      <label><span class="h">예측 상권 유형</span><select id="c_type"></select></label>
+   </div>
+   <div class="prev" id="prevBox">
+    <h3>이전 매장 <small>선택 · 이 자리에 있던 매장의 월매출을 알면 넣어 주세요. 비우면 계산에 안 들어가요.</small></h3>
+    <div class="ctrls">
+     <label><span class="h">이전 업종</span><select id="c_pind"><option value="">없음</option><option value="cafe">카페</option><option value="bakery">제과·베이커리</option><option value="cvs">편의점</option></select></label>
+     <label><span class="h">매출 연도</span><select id="c_pyr"><option value="2026">2026년</option><option value="2025" selected>2025년</option><option value="2024">2024년</option><option value="2023">2023년</option><option value="2022">2022년</option><option value="2021">2021년</option><option value="2020">2020년</option></select></label>
+     <label style="grid-column:1/-1"><span class="h">이전 매장 월매출 (만원)</span><input id="c_psale" type="number" inputmode="numeric" min="0" placeholder="예: 3000"></label>
+    </div>
+    <p class="note" id="prevWhy"></p>
+   </div>
+   <div hidden>
      <div class="ctrls">
       <label><span class="h">시도</span><select id="c_sido"></select></label>
       <label><span class="h">가장 가까운 역까지 직선 (m)</span><input id="c_st" type="number" inputmode="numeric" min="0" step="10" value="400"></label>
       <label><span class="h">500m 안 역 하루 승하차 (명)</span><input id="c_ride" type="number" inputmode="numeric" min="0" step="100" placeholder="수도권만 자동 입력"><small>비우면 매출 계산에서 빠져요.</small></label>
-      <label><span class="h">직선 300m 안 카페 수</span><input id="c_n" type="number" inputmode="numeric" min="0" value="4"></label>
-      <label><span class="h">직선 300m 안 대형 브랜드</span><input id="c_br" type="number" inputmode="numeric" min="0" value="1"></label>
-      <label><span class="h">상권 유형</span><select id="c_type"></select></label>
-      <label><span class="h">매장 면적 (평)</span><input id="c_py" type="number" inputmode="numeric" min="3" value="25"></label>
-      <label style="grid-column:1/-1"><span class="h">이 상권 카페 점포당 월평균 매출 (만원, 선택)</span><input id="c_base" type="number" inputmode="numeric" min="0" placeholder="상권분석서비스 값이 있으면 입력"><small>입력하면 시도 평균 대신 이 값을 기준으로 써요. 상권 유형 보정은 빠져요.</small></label>
+      <label style="grid-column:1/-1"><span class="h">이 상권 <span class="iN">카페</span> 점포당 월평균 매출 (만원, 선택)</span><input id="c_base" type="number" inputmode="numeric" min="0" placeholder="상권분석서비스 값이 있으면 입력"><small>입력하면 시도 평균 대신 이 값을 기준으로 써요. 상권 유형 보정은 빠져요.</small></label>
      </div>
     <h3>배후인구 지역 <small id="sggName"></small></h3>
    <div class="ctrls" style="margin-bottom:12px">
@@ -196,20 +217,20 @@ details.change>.in{padding-bottom:14px}
     </ul>
    </details>
    </div>
-  </details>
+  </section>
 
  <div class="cards" id="kpis"></div>
 
  <section id="mapSec" class="sec">
   <h2>주변 지도 <small id="mapCap"></small></h2>
    <div id="kmap" class="kmap"><p class="note" style="padding:16px">주소를 분석하면 여기에 지도가 나와요.</p></div>
-   <div class="legend"><span><i class="lg o"></i>입력 주소</span><span><i class="lg c"></i>카페</span><span><i class="lg b"></i>대형 브랜드</span><span><i class="lg s"></i>지하철역</span><span><i class="lg p"></i>버스정류장</span><span>원: 반경 300m</span></div>
+   <div class="legend"><span><i class="lg o"></i>입력 주소</span><span><i class="lg c"></i><span class="iN">카페</span></span><span><i class="lg b"></i>대형 브랜드</span><span><i class="lg s"></i>지하철역</span><span><i class="lg p"></i>버스정류장</span><span>원: 반경 300m</span></div>
    <div id="mapInfo" class="panel" style="margin-top:10px">점을 누르면 이름과 거리가 나와요.</div>
  </section>
 
  <div class="folds">
   <details class="fold">
-   <summary><span class="t"><span id="compTitle">주변 카페</span><span class="s">이름, 거리, 대형 브랜드 여부</span></span></summary>
+   <summary><span class="t"><span id="compTitle">주변 <span class="iN">카페</span></span><span class="s">이름, 거리, 대형 브랜드 여부</span></span></summary>
    <div class="in"><ul class="list" id="comp"><li class="note">아직 찾은 곳이 없어요.</li></ul></div>
   </details>
   <details class="fold">
@@ -229,7 +250,7 @@ details.change>.in{padding-bottom:14px}
    <summary><span class="t">시도별 점포당 월평균 매출<span class="s">2026년 11월 가격 기준</span></span></summary>
    <div class="in">
    <div class="rows" id="sidoRows"></div>
-   <p class="note">2026년 11월 가격 기준으로 바꾼 값이에요. 시도별 커피(외식) 소비자물가지수가 2024년 평균 대비 오른 만큼 곱했어요. 물가는 가격만 반영하고 손님 수 변화는 반영하지 않아요. 국가데이터처 서비스업조사 2024년, 비알코올 음료점업(커피전문점 포함). 연 매출액을 사업체수로 나눈 뒤 12로 나눈 평균이에요. 매출이 큰 소수 점포 때문에 평균이 중간값보다 높게 나와요.</p>
+   <p class="note" id="sidoNote">2026년 11월 가격 기준으로 바꾼 값이에요. 시도별 커피(외식) 소비자물가지수가 2024년 평균 대비 오른 만큼 곱했어요. 물가는 가격만 반영하고 손님 수 변화는 반영하지 않아요. 국가데이터처 서비스업조사 2024년, 비알코올 음료점업(커피전문점 포함). 연 매출액을 사업체수로 나눈 뒤 12로 나눈 평균이에요. 매출이 큰 소수 점포 때문에 평균이 중간값보다 높게 나와요.</p>
    </div>
   </details>
   <details class="fold">
@@ -239,13 +260,13 @@ details.change>.in{padding-bottom:14px}
     <div class="panel">
      <strong>실시간으로 하는 것</strong>
      <ul class="plain">
-      <li>카카오 지도에 주소, 주변 카페, 지하철역, 반경 300m 표시</li>
-      <li>카카오 장소검색의 카페 분류로 반경 500m 안 카페(최대 45곳)와 1.5km 안 지하철역 찾기</li>
-      <li>대형 커피 브랜드 위치 표시</li>
+      <li>카카오 지도에 주소, 주변 <span class="iN">카페</span>, 지하철역, 반경 300m 표시</li>
+      <li>카카오 장소검색으로 반경 500m 안 <span class="iN">카페</span>(카페·편의점은 분류 검색, 제과점은 베이커리·빵집·제과점 키워드 검색)와 1.5km 안 지하철역 찾기</li>
+      <li>대형 브랜드 <span class="iN">카페</span> 위치 표시</li>
      </ul>
      <strong style="display:block;margin-top:10px">내장 데이터</strong>
      <ul class="plain">
-      <li>시도별 카페·음료점 사업체수, 매출, 임차료, 매출 규모 분포 (KOSIS 2024)</li><li>시도별 커피(외식) 소비자물가지수 2024년 평균과 2026년 11월 (매출을 올해 가격 수준으로 맞추는 데 씀)</li>
+      <li>시도별 카페·음료점, 제과점, 체인화 편의점 사업체수, 매출, 임차료, 매출 규모 분포 (KOSIS 2024)</li><li>시도별 소비자물가지수 2024년 평균과 2026년 11월: 카페는 커피(외식), 제과점은 빵, 편의점은 총지수 (매출을 올해 가격 수준으로 맞추는 데 씀)</li>
       <li>전국 시군구 거주인구 (주민등록, 2026년 11월)와 직장인구 (사업체 종사자수, 2024년)</li>
       <li>서울 행정동 427곳의 생활인구(내국인) 2026년 11월 한 달 평균과 행정동 경계 (서울시·KT, 경계는 2026년 10월 기준)</li>
       <li>수도권 지하철·전철 역별 하루 평균 승하차 (서울시 집계 2026년 11월, 인천교통공사 노선은 2026년 6월, 모두 590개 역)</li>
@@ -258,7 +279,7 @@ details.change>.in{padding-bottom:14px}
       <li>거리 단위 유동인구를 실시간으로 불러오기: 이 페이지는 외부 공공 API에 직접 접속할 수 없어요. 대신 서울은 행정동 생활인구(2026년 11월 평균)를, 모든 지역에 시군구 단위 거주·직장인구를 넣었어요. 확인한 유동인구 값은 직접 입력할 수 있어요.</li>
       <li>생활인구는 서울만 있어요. 행정동 전체 값이라 같은 동 안의 골목 차이는 반영되지 않고, 여의동처럼 넓은 동은 사람 수가 크게 나와요. 생활인구 배수도 제가 정한 가정값이고 역 승하차·상권 유형 배수와 일부 겹칠 수 있어요.</li>
       <li>시군구보다 좁은 범위: 거주·직장인구는 구 전체 값이라 같은 구 안의 골목 차이는 반영되지 않아요.</li>
-      <li>걸어서 가는 거리: 모든 거리는 직선 거리예요. 실제 걷는 거리는 보통 이보다 길어요.</li><li>카카오 장소검색은 한 번에 최대 45곳까지만 돌려줘서, 카페가 아주 많은 곳은 일부만 셀 수 있어요.</li>
+      <li>걸어서 가는 거리: 모든 거리는 직선 거리예요. 실제 걷는 거리는 보통 이보다 길어요.</li><li>카카오 장소검색은 한 번에 최대 45곳까지만 돌려줘서, <span class="iN">카페</span>가 아주 많은 곳은 일부만 셀 수 있어요.</li>
       <li>매출 계산에 들어가는 승하차는 수도권 지하철·전철 역만이에요 (서울시 집계와 인천교통공사 자료). 버스정류장은 위치와 거리만 보여 주고 매출에는 쓰지 않아요.</li>
       <li>역 승하차는 신분당선이 빠져 있어요. 이 역들은 "자료 없는 역"으로 표시돼요. 인천 1·2호선과 7호선 석남~까치울 구간은 인천교통공사 2026년 6월 자료라 서울 자료(2026년 11월)와 기간이 달라요. 승하차 배수도 제가 정한 가정값이에요.</li>
       <li>보정 배수(역 거리, 상권 유형, 면적 등)는 통계가 아니라 제가 정한 가정값이에요. 실제 매장 데이터로 검증하지 않았어요.</li>
@@ -272,7 +293,7 @@ details.change>.in{padding-bottom:14px}
    <div class="in"><div id="factorTable" class="note"></div></div>
   </details>
  </div>
- <p class="note src">출처: 국가통계포털 KOSIS, 「서비스업조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업별 총괄</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9003&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업/매출액규모별 현황</a>. 「주민등록인구현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">행정구역(시군구)별, 성별 인구수</a>, 「사업체노동실태현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM75&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(8개시) 사업체수 및 종사자수</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM78&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(9개도) 사업체수 및 종사자수</a>. 「소비자물가조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">지출목적별 소비자물가지수(품목포함, 2020=100)</a>, 커피(외식). 지하철 승하차: 서울 열린데이터광장, 「서울시 지하철호선별 역별 승하차 인원 정보」 (2026년 11월); 인천교통공사, 「역별일별 이용인원현황」 (2026년 6월분, 2026년 6월 30일 기준 파일). 버스정류장 위치: 공공데이터포털, <a href="https://www.data.go.kr/data/15067528/fileData.do">국토교통부_전국 버스정류장 위치정보</a> (2026년 11월 9일 수집). 생활인구: 서울 열린데이터광장, 「[내국인] 행정동별 서울 생활인구(250m)」 (2026년 11월), 출처: 서울특별시·KT, 서울시 통신데이터. 행정동 경계: vuski/admdongkor (2026년 10월 1일 기준). 장소와 지도: 카카오 지도 API. KOSIS 수치를 바탕으로 한 추정은 참고용이며 국가데이터처의 공식 입장이 아니에요.</p>
+ <p class="note src">출처: 국가통계포털 KOSIS, 「서비스업조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업별 총괄</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9003&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업/매출액규모별 현황</a>. 「주민등록인구현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">행정구역(시군구)별, 성별 인구수</a>, 「사업체노동실태현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM75&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(8개시) 사업체수 및 종사자수</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM78&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(9개도) 사업체수 및 종사자수</a>. 서비스업조사 업종: 비알코올 음료점업(카페), 제과점업, 체인화 편의점. 「소비자물가조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">지출목적별 소비자물가지수(품목포함, 2020=100)</a>, 커피(외식)·빵·총지수. 지하철 승하차: 서울 열린데이터광장, 「서울시 지하철호선별 역별 승하차 인원 정보」 (2026년 11월); 인천교통공사, 「역별일별 이용인원현황」 (2026년 6월분, 2026년 6월 30일 기준 파일). 버스정류장 위치: 공공데이터포털, <a href="https://www.data.go.kr/data/15067528/fileData.do">국토교통부_전국 버스정류장 위치정보</a> (2026년 11월 9일 수집). 생활인구: 서울 열린데이터광장, 「[내국인] 행정동별 서울 생활인구(250m)」 (2026년 11월), 출처: 서울특별시·KT, 서울시 통신데이터. 행정동 경계: vuski/admdongkor (2026년 10월 1일 기준). 장소와 지도: 카카오 지도 API. KOSIS 수치를 바탕으로 한 추정은 참고용이며 국가데이터처의 공식 입장이 아니에요.</p>
 </main>
 
 <script src="config.js"></script>
@@ -339,20 +360,42 @@ const won=m=>{ // 만원 -> 표기
 const pick=(tbl,v)=>tbl.find(r=>v<=r[0]);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
+// 업종: 카페(기본) / 제과·베이커리 / 편의점. 매출·분포는 KOSIS 서비스업조사 2024, 물가는 소비자물가조사(DT_1J22001). 경쟁 배수 구간은 제가 정한 가정값이에요.
+const IND={
+ cafe:{k:"cafe",noun:"카페",stat:"카페·음료점",code:"비알코올 음료점업(커피전문점 포함)",cpiName:"커피(외식)",cpiShort:"커피",tot:SIDO.map(s=>s.slice(2,6)),bins:SIDO.map(s=>s[6].slice()),cpi24:CPI24.slice(),cpiNow:CPINOW.slice(),
+  qs:a=>[`${a} 카페`,`${a} 커피전문점`,`${a} 디저트카페`,`${a} 베이커리`],re:/카페|커피|베이커리|제과/,re2:/카페|커피/,brands:BRANDS.slice(),n:F.n,br:F.br,brNote:""},
+ bakery:{k:"bakery",noun:"제과점",stat:"제과점",code:"제과점업",cpiName:"빵",cpiShort:"빵",tot:[[28002, 7990847, 423279, 535936], [5581, 2222712, 114036, 99549], [1822, 500963, 24860, 29738], [1389, 305089, 13091, 20596], [1360, 430083, 22548, 15367], [716, 175438, 9201, 10764], [746, 250780, 12678, 32322], [586, 127414, 9385, 11051], [219, 52061, 4374, 4853], [6772, 1938776, 107621, 134567], [986, 214569, 9272, 24015], [901, 198915, 28991, 7412], [1152, 313121, 10209, 20766], [928, 193884, 9155, 16263], [926, 226902, 10779, 34402], [1466, 310113, 12174, 31919], [1839, 374146, 17401, 27351], [613, 155881, 7503, 15000]],bins:[[5385, 5133, 10529, 4792, 1959, 200, 5, 0, 0], [662, 166, 3051, 1056, 454, 192, 1, 0, 0], [254, 635, 275, 451, 207, 0, 0, 0, 0], [379, 190, 449, 325, 46, 0, 0, 0, 0], [350, 117, 292, 264, 338, 0, 0, 0, 0], [73, 187, 344, 95, 17, 0, 0, 0, 0], [217, 145, 278, 66, 37, 1, 3, 0, 0], [174, 87, 271, 39, 15, 0, 0, 0, 0], [40, 40, 109, 27, 3, 0, 0, 0, 0], [1069, 1924, 2202, 1089, 484, 3, 0, 0, 0], [198, 195, 370, 185, 39, 0, 0, 0, 0], [274, 152, 363, 85, 26, 0, 0, 0, 0], [185, 185, 339, 330, 111, 1, 1, 0, 0], [153, 284, 388, 86, 16, 0, 0, 0, 0], [283, 212, 367, 35, 27, 1, 0, 0, 0], [370, 231, 698, 149, 17, 1, 0, 0, 0], [520, 338, 527, 415, 39, 1, 0, 0, 0], [184, 46, 205, 94, 84, 0, 0, 0, 0]],cpi24:[130.5, 129.03, 129.04, 132.18, 131.31, 130.45, 131.27, 131.52, 130.52, 131.05, 129.71, 131.24, 130.67, 129.66, 132.54, 131.11, 130.31, 131.62],cpiNow:[147.22, 146.07, 145.26, 148.19, 149.98, 146.48, 146.81, 148.96, 146.52, 147.01, 145.82, 148.48, 147.65, 147.59, 149.58, 147.15, 148.19, 151.48],
+  qs:a=>[`${a} 베이커리`,`${a} 빵집`,`${a} 제과점`,`${a} 파리바게뜨`],re:/제과|베이커리|도넛|빵/,re2:/제과|베이커리|도넛|빵/,brands:["파리바게뜨","뚜레쥬르","던킨","크리스피크림","아티제","파리크라상","브레댄코","신라명과"],
+  n:[[1,1.05,"경쟁 적음"],[3,1,"경쟁 보통"],[5,.95,"경쟁 많음"],[1e9,.9,"경쟁 매우 많음"]],br:F.br,brNote:""},
+ cvs:{k:"cvs",noun:"편의점",stat:"체인화 편의점",code:"체인화 편의점",cpiName:"총지수",cpiShort:"전체",tot:[[56381, 34974080, 528665, 31779], [9469, 7916155, 58947, 35471], [3027, 1850870, 18005, 10899], [2184, 1173328, 12506, 6791], [3208, 2374952, 29219, -6789], [1393, 769740, 12319, -9823], [1578, 925845, 9782, 2919], [1151, 606640, 9040, -3032], [352, 177021, 4415, 703], [15533, 9354542, 234127, 24244], [2390, 1224950, 9070, 4675], [2030, 1133275, 16718, -7615], [2960, 1664340, 42807, -47985], [1822, 894205, 8725, 1384], [1772, 941664, 9005, -105], [2755, 1553482, 27302, 18506], [3430, 1760122, 19415, -9952], [1327, 652949, 7264, 11487]],bins:[[2202, 3070, 14533, 19632, 12930, 3943, 37, 16, 19], [183, 486, 1730, 2807, 2568, 1667, 14, 5, 9], [0, 212, 705, 1127, 803, 174, 4, 1, 1], [7, 100, 347, 743, 935, 47, 3, 1, 0], [361, 248, 677, 769, 1059, 90, 0, 1, 4], [106, 109, 183, 710, 212, 70, 3, 0, 0], [0, 0, 485, 400, 604, 88, 0, 0, 2], [0, 0, 424, 460, 230, 37, 0, 0, 0], [0, 33, 161, 157, 0, 1, 0, 0, 0], [734, 978, 3789, 6265, 2477, 1282, 6, 1, 1], [251, 97, 502, 828, 629, 79, 4, 0, 0], [164, 0, 600, 832, 328, 106, 0, 1, 0], [0, 452, 617, 1197, 580, 111, 1, 2, 0], [92, 184, 708, 277, 560, 0, 0, 2, 0], [0, 0, 625, 728, 384, 34, 0, 0, 1], [3, 0, 1249, 531, 966, 3, 2, 0, 1], [151, 145, 1203, 1395, 389, 145, 0, 2, 0], [150, 27, 530, 407, 204, 9, 0, 0, 0]],cpi24:[114.18, 113.5, 114.12, 114.2, 114.79, 114.57, 113.88, 113.97, 114.1, 114.13, 115.64, 114.83, 114.57, 114.24, 115.03, 114.88, 114.25, 113.97],cpiNow:[120.4, 119.22, 120.22, 119.88, 120.51, 120.34, 120.14, 120.5, 120.18, 120.54, 122.33, 121.59, 121.1, 120.72, 121.6, 121.42, 121.25, 119.62],
+  qs:a=>[`${a} 편의점`,`${a} GS25`,`${a} CU`,`${a} 세븐일레븐`],re:/편의점/,re2:/편의점/,brands:["GS25","CU","세븐일레븐","이마트24","미니스톱","씨스페이스","스토리웨이"],
+  n:[[2,1.05,"경쟁 적음"],[5,1,"경쟁 보통"],[8,.95,"경쟁 많음"],[1e9,.9,"경쟁 매우 많음"]],br:[[1e9,1,"편의점은 거의 다 브랜드라 배수 없음"]],brNote:"편의점은 거의 다 브랜드 점포라 대형 브랜드 배수는 쓰지 않아요."}
+};
+let IN=IND.cafe;
+// 이전 매장: KOSIS 소비자물가조사 지출목적별 소비자물가지수(2020=100) 연평균 2021~2025, 업종별(커피(외식)·빵·총지수), 시도 순서는 SIDO와 같음. 2020=100, 2026은 최신월 값으로 봐요.
+const CPIY={"cafe":{"2021":[99.81,99.47,100,100,99.53,100,100,100,103.14,99.54,100.24,99.97,99.75,100,100,100.77,100.09,100.4],"2022":[104.72,104.24,104.17,106.18,106,103.32,106.86,104.12,106.15,104.06,104.63,106.48,104.67,103.26,106.2,105.86,105.23,105.15],"2023":[106.45,106.82,106.01,108.25,107.21,107.86,110.18,105.24,106.92,104.93,105.58,107.5,106.97,107.51,107.6,108.75,105.62,105.62],"2024":[106.58,106.75,105.75,108.69,107.23,107.93,110.22,106.75,104.45,104.99,105.01,107.61,107.57,107.54,107.92,110.45,105.63,105.67],"2025":[110.38,110.75,104.77,113.68,110.44,114.28,112.51,110.64,105.45,109.78,108.39,113.83,110.08,113.29,111.15,114.23,108.67,109.03]},"bakery":{"2021":[105.51,105.27,105.43,105.86,105.5,105.57,105.58,105.61,105.61,105.47,105.4,105.53,105.6,105.74,105.69,105.6,105.68,105.9],"2022":[117.94,116.56,117.04,120.09,118.66,117.56,119.74,119.58,119.57,118,117.9,119.13,118.5,116.79,119.73,118.98,117.17,118.48],"2023":[129.2,128.09,127.73,131.07,130.11,129.32,130.16,130.06,129.41,129.3,128.69,130.22,129.18,128.36,131.35,129.75,129.14,130.49],"2024":[130.5,129.03,129.04,132.18,131.31,130.45,131.27,131.52,130.52,131.05,129.71,131.24,130.67,129.66,132.54,131.11,130.31,131.62],"2025":[138.04,136.1,135.9,139.73,139.4,136.88,138.97,139.66,137.9,138.69,137.38,139.7,138.78,137.77,139.86,138.76,137.9,140.23]},"cvs":{"2021":[102.5,102.1,102.46,102.64,102.62,102.57,102.5,102.49,102.71,102.57,102.8,102.69,102.77,102.59,102.62,102.74,102.53,102.63],"2022":[107.72,106.69,107.35,108.02,107.96,107.79,107.52,107.57,108.23,107.72,108.98,108.52,108.74,108.06,108.43,108.74,107.98,108.71],"2023":[111.59,110.88,111.33,111.79,111.92,111.76,111.24,111.43,111.46,111.55,112.99,112.39,112.35,111.62,112.21,112.39,111.76,111.95],"2024":[114.18,113.5,114.12,114.2,114.79,114.57,113.88,113.97,114.1,114.13,115.64,114.83,114.57,114.24,115.03,114.88,114.25,113.97],"2025":[116.61,115.79,116.62,116.55,117.18,116.79,116.14,116.37,116.79,116.65,118.15,117.24,116.98,116.78,117.54,117.28,116.78,116]}};
+const PREV_W=.5; // 가정값: 이전 매장 기준 추정의 비중
+let prevAddr=null,prevCleared=false;
+function prevCpi(k,y,si){const I=IND[k];if(y>=2026)return I.cpiNow[si];if(y<=2020)return 100;return (CPIY[k][y]||[])[si]||I.cpi24[si];}
+function prevCalc(si){const k=$("c_pind").value,sale=parseFloat($("c_psale").value),y=+$("c_pyr").value,I=IND[k];
+ if(!I||!(sale>0))return null;const t=I.tot[si];if(!t||!(t[0]>0)||!(t[1]>0))return null;
+ const now=sale*I.cpiNow[si]/prevCpi(k,y,si),avg=t[1]/t[0]/12*100*I.cpiNow[si]/I.cpi24[si],raw=now/avg,idx=Math.min(3,Math.max(.3,raw));
+ return{k,I,sale,y,now,avg,raw,idx};}
 // controls
 $("c_sido").innerHTML=SIDO.map((s,i)=>`<option value="${i}">${esc(s[0])}</option>`).join("");
 $("c_sido").value="1";
 $("c_type").innerHTML=F.type.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join("");
-$("factorTable").innerHTML=[
+function renderFactors(){$("factorTable").innerHTML=[
  ["500m 안 역 하루 승하차 (가정값)",F.ride.map(r=>`${r[0]>=1e9?"10만 명 초과":r[0].toLocaleString("ko-KR")+"명 이하"} ×${r[1]}`).concat(["500m 안 역 없음 ×1"])],
  ["서울 행정동 낮 생활인구 순위 (가정값)",F.dong.map(r=>`${r[2]} ×${r[1]}`).concat(["서울 밖 ×1"])],
  ["역까지 거리",F.st.map(r=>`${r[0]>=1e9?"그 이상":r[0]+"m 이하"} ×${r[1]}`)],
- ["300m 안 카페 수",F.n.map(r=>`${r[0]>=1e9?"10곳 이상":r[0]+"곳 이하"} ×${r[1]}`)],
+ [`300m 안 ${IN.noun} 수`,F.n.map(r=>`${r[0]>=1e9?"10곳 이상":r[0]+"곳 이하"} ×${r[1]}`)],
  ["300m 안 대형 브랜드",F.br.map(r=>`${r[0]>=1e9?"3곳 이상":r[0]+"곳 이하"} ×${r[1]}`)],
  ["매장 면적",F.py.map(r=>`${r[2]} ×${r[1]}`)],
  ["상권 유형",F.type.map(t=>`${t[1]} ×${t[2]}`)],
  ["범위",[`하단 ×${LOW}, 상단 ×${HIGH}`]]
-].map(([k,v])=>`<p><strong>${k}</strong>: ${v.join(", ")}</p>`).join("");
+].map(([k,v])=>`<p><strong>${k}</strong>: ${v.join(", ")}</p>`).join("");}
+renderFactors();
 
 function fillSgg(si,keep){const sh=SIDO[si]?SIDO[si][1]:"";const o=POP[sh]||{};const names=Object.keys(o).sort((a,b)=>a.localeCompare(b,"ko"));
  $("c_sgg").innerHTML=`<option value="">선택 안 함</option>`+names.map(n=>`<option>${esc(n)}</option>`).join("");if(keep&&o[keep])$("c_sgg").value=keep;}
@@ -402,10 +445,10 @@ function renderFlow(){
  const k=[card("입지 · 역",mx(fs[1]*(fr?fr[1]:1)),`역까지 ${Math.round(st).toLocaleString("ko-KR")}m`,lastStation?`${esc(lastStation.name)}, 직선 · ${fs[2]}`:fs[2],loc)];
  // 경쟁
  const n=parseFloat($("c_n").value)||0,br=parseFloat($("c_br").value)||0,fn=pick(F.n,n),fb=pick(F.br,br);
- k.push(card("경쟁 · 카페",mx(fn[1]*fb[1]),`300m 안 카페 ${n}곳`,fn[2],[R("대형 브랜드",`${br}곳`,fb[2])]));
+ k.push(card("경쟁 · "+IN.noun,mx(fn[1]*fb[1]),`300m 안 ${IN.noun} ${n}곳`,fn[2],[R("대형 브랜드",`${br}곳`,fb[2])]));
  // 배후
  const ty=F.type.find(t=>t[0]===$("c_type").value),back=[];let why="";
- if(!v){back.push(R("시군구","—","주소로 찾거나 조건 바꾸기에서 골라 주세요"));$("flowWhy").textContent="";}
+ if(!v){back.push(R("시군구","—","주소를 넣으면 찾아요"));$("flowWhy").textContent="";}
  else{
   const [res,work]=v;
   back.push(R("거주인구",res?fmtN(res)+"명":"없음","주민등록 2026.11"));
@@ -413,7 +456,7 @@ function renderFlow(){
   if(res&&work){const r=work/res,rank=RATIOS.filter(x=>x>r).length,top=Math.max(1,Math.round((rank+1)/RATIOS.length*100)),sg=suggestType(r),tn=F.type.find(t=>t[0]===sg[0])[1];
    back.push(R("낮 시간 인구 비율",r.toFixed(2),`직장÷거주, 전국 시군구 상위 ${top}% (전국 ${NAT_RATIO.toFixed(2)})`));
    back.push(R("제안 상권 유형",esc(tn),$("c_type").value===sg[0]?"조건에 반영됨":"조건과 달라요. 조건 바꾸기에서 바꿀 수 있어요"));
-   $("flowWhy").textContent=`${sg[1]} 구 전체 기준이라 실제 매장 앞 골목과는 다를 수 있어요. 공장·물류 지역은 직장인구가 많아도 카페 수요가 오피스와 달라요.`;}
+   $("flowWhy").textContent=`${sg[1]} 구 전체 기준이라 실제 매장 앞 골목과는 다를 수 있어요. 공장·물류 지역은 직장인구가 많아도 ${IN.noun} 수요가 오피스와 달라요.`;}
   else $("flowWhy").textContent="거주·직장인구 중 하나가 없어 비율을 계산하지 않았어요.";
   why=esc($("flowWhy").textContent);
  }
@@ -425,8 +468,9 @@ function renderFlow(){
    [R("하루 평균 (24시간)",fmtN(L.p[1])+"명",`${esc(L.g)} ${esc(L.n)} · ${L.m} 한 달 평균`),
     R("평일 낮 / 주말 낮",`${fmtN(L.p[2])} / ${fmtN(L.p[3])}`,L.p[2]>=L.p[3]?"평일 낮에 더 많아요":"주말 낮에 더 많아요"),
     R("1㎢당 낮 인구",fmtN(Math.round(L.p[0]/L.k))+"명",`동 면적 약 ${L.k.toFixed(2)}㎢. 넓은 동은 사람 수가 크게 나와요`)]));}
+ {const P=prevCalc(si);if(P)k.push(card("이전 매장 · "+P.I.noun,"지수 ×"+P.idx.toFixed(2),`${won(P.now)}원`,`${P.y}년 월 ${won(P.sale)}원을 ${CPI_MONTH} 물가로 바꾼 값`,[R(`${esc(SIDO[si][1])} ${P.I.noun} 평균`,won(P.avg)+"원","국가통계 2024, 물가 반영"),R("반영 비중",Math.round(PREV_W*100)+"%","제가 정한 가정값")]));}
  // 물가
- k.push(custom?card("물가","","반영 안 함","직접 입력한 기준 매출을 그대로 써요",[]):card("물가 · 커피(외식)",mx(cpiMul(si)),`${esc(SIDO[si][1])} ${(cpiMul(si)*100-100).toFixed(1)}% 올랐어요`,`2024년 평균 ${CPI24[si]} → ${CPI_MONTH} ${CPINOW[si]}`,[]));
+ k.push(custom?card("물가","","반영 안 함","직접 입력한 기준 매출을 그대로 써요",[]):card("물가 · "+IN.cpiName,mx(cpiMul(si)),`${esc(SIDO[si][1])} ${(cpiMul(si)*100-100).toFixed(1)}% 올랐어요`,`2024년 평균 ${CPI24[si]} → ${CPI_MONTH} ${CPINOW[si]}`,[]));
  $("kpis").innerHTML=k.join("");
 }
 function pctl(si,annualM){ // 해당 시도 매출규모 분포에서 하위 몇 %인지
@@ -444,9 +488,9 @@ function calc(){
  const ty=F.type.find(t=>t[0]===$("c_type").value);
  const fs=pick(F.st,st),fn=pick(F.n,n),fb=pick(F.br,br),fp=pick(F.py,py);
  const base=custom>0?custom:avgM;
- const steps=[[custom>0?"입력한 상권 점포당 월평균":`${s[1]} 카페 점포당 월평균`,base,custom>0?"직접 입력한 값":"KOSIS 2024 매출액 ÷ 사업체수 ÷ 12 (2024년 가격)"]];
+ const steps=[[custom>0?"입력한 상권 점포당 월평균":`${s[1]} ${IN.noun} 점포당 월평균`,base,custom>0?"직접 입력한 값":`KOSIS 2024 ${IN.code} 매출액 ÷ 사업체수 ÷ 12 (2024년 가격)`]];
  let v=base;
- if(!(custom>0)){const f=+cpiMul(si).toFixed(3);v*=f;steps.push([`물가 반영 ×${f}`,v,`커피(외식) 물가지수 ${s[1]} 2024년 평균 ${CPI24[si]} → ${CPI_MONTH} ${CPINOW[si]}`]);}
+ if(!(custom>0)){const f=+cpiMul(si).toFixed(3);v*=f;steps.push([`물가 반영 ×${f}`,v,`${IN.cpiName} 물가지수 ${s[1]} 2024년 평균 ${CPI24[si]} → ${CPI_MONTH} ${CPINOW[si]}`]);}
  const mul=(name,f,why)=>{v*=f;steps.push([`${name} ×${f}`,v,why]);};
  const rv=$("c_ride").value.trim(),ride=rv===""?null:parseFloat(rv);
  mul("역 거리",fs[1],`${Math.round(st)}m, ${fs[2]}`);
@@ -458,16 +502,24 @@ function calc(){
   else steps.push(["생활인구 반영 안 함",v,isSeoul(si)?"주소를 분석하면 행정동을 찾아 넣어요":"생활인구 자료는 서울만 있어요"]);
  }
  if(!(custom>0)) mul("상권 유형",ty[2],ty[1]);
- mul("주변 경쟁",fn[1],`카페 ${n}곳, ${fn[2]}`);
+ mul("주변 경쟁",fn[1],`${IN.noun} ${n}곳, ${fn[2]}${IN.k==="cafe"?"":", 구간은 제가 정한 가정값"}`);
  mul("대형 브랜드",fb[1],fb[2]);
  mul("매장 면적",fp[1],`${py}평, ${fp[2]}`);
+ {const P=prevCalc(si),pk=$("c_pind").value,ps=parseFloat($("c_psale").value);
+  if(P){const model=v,curAvg=custom>0?custom:avgM*cpiMul(si),est=curAvg*P.idx;
+   steps.push(["이전 매장 기준 추정",est,`이전 ${P.I.noun} 월 ${won(P.sale)}원(${P.y}년)을 ${CPI_MONTH} 물가로 바꾸면 ${won(P.now)}원, ${s[1]} ${P.I.noun} 평균 ${won(P.avg)}원의 ${P.raw.toFixed(2)}배${P.raw!==P.idx?` (0.3~3배로 잘라 ${P.idx.toFixed(2)}배)`:""}. 지금 ${IN.noun} 평균 ${won(curAvg)}원 × ${P.idx.toFixed(2)}`]);
+   v=model*(1-PREV_W)+est*PREV_W;
+   steps.push([`이전 매장 반영 (비중 ${Math.round(PREV_W*100)}%)`,v,`모델 ${won(model)}원과 이전 매장 기준 ${won(est)}원을 ${Math.round((1-PREV_W)*100)}:${Math.round(PREV_W*100)}로 섞었어요. 비중, 그리고 이전 매장 면적이 지금 입력과 비슷하다는 점은 제가 정한 가정값이에요`]);
+   $("prevWhy").textContent=`이 자리 입지 지수 ×${P.idx.toFixed(2)}: 이전 ${P.I.noun} 매출이 ${s[1]} ${P.I.noun} 평균의 ${P.idx.toFixed(2)}배라서, 같은 비율을 ${IN.noun} 평균에 곱해 반영했어요.`;}
+  else $("prevWhy").textContent=(pk||ps>0)?(pk&&ps>0?"이 시도는 해당 업종 통계가 없어 반영하지 못했어요.":"이전 업종과 월매출을 모두 넣어야 계산에 들어가요."):(prevCleared?"새 주소라 이전 매장 칸을 비웠어요.":"");}
+ if(IN.k!=="cafe")steps.push(["가정값 안내",v,`역·승하차·생활인구·상권 유형·면적 배수는 카페와 같은 값을 그대로 썼어요. ${IN.noun}에 맞는지는 확인이 필요합니다.`]);
  const max=Math.max(...steps.map(x=>x[1]))*1.05;
  $("steps").innerHTML=steps.map((x,i)=>`<div class="step${i===steps.length-1?" final":""}"><span>${esc(x[0])}</span><b class="num">${won(x[1])}원</b><div class="bar"><i style="width:${(x[1]/max*100).toFixed(1)}%"></i></div><small>${esc(x[2])}</small></div>`).join("");
  const lo=v*LOW,hi=v*HIGH;
  $("bigVal").textContent=`${won(lo)}~${won(hi)}원`;
  $("bigMid").textContent=`${won(v)}원`;
  const p=pctl(si,v*12/100/(custom>0?1:cpiMul(si))); // 분포는 2024년 값이라 물가 반영분을 빼고 비교
- $("bigSub").textContent=`연 ${won(v*12)}원. ${s[0]} 카페·음료점 중 매출 상위 약 ${Math.max(1,Math.round(100-p))}% 수준이에요. 범위는 중심값의 ${Math.round(LOW*100)}~${Math.round(HIGH*100)}%예요.`;
+ $("bigSub").textContent=`연 ${won(v*12)}원. ${s[0]} ${IN.stat} 중 매출 상위 약 ${Math.max(1,Math.round(100-p))}% 수준이에요. 범위는 중심값의 ${Math.round(LOW*100)}~${Math.round(HIGH*100)}%예요.`;
  renderSido(si);
  store.set("sk_ctrl",{rd:$("c_ride").value,si,st,n,br,py,ty:ty[0],c:$("c_base").value,g:$("c_sgg").value,fl:$("c_flow").value});
  renderFlow();
@@ -477,9 +529,11 @@ function renderSido(on){
  $("sidoRows").innerHTML=SIDO.map((s,i)=>`<div class="row${i===on?" on":""}"><span>${esc(s[1])}</span><div class="b"><i style="width:${(vals[i]/mx*100).toFixed(1)}%"></i></div><span class="v num">${won(vals[i])}</span></div>`).join("");
 }
 ["c_ride","c_st","c_n","c_br","c_type","c_py","c_base","c_sgg","c_flow"].forEach(id=>$(id).addEventListener("input",calc));
+["c_pind","c_pyr","c_psale"].forEach(id=>$(id).addEventListener("input",()=>{prevAddr=$("addr").value.trim();prevCleared=false;calc();}));
 $("c_sido").addEventListener("input",()=>{fillSgg(+$("c_sido").value);calc();});
 const saved=store.get("sk_ctrl");
 if(saved){$("c_sido").value=saved.si;$("c_st").value=saved.st;$("c_n").value=saved.n;$("c_br").value=saved.br;$("c_py").value=saved.py;$("c_type").value=saved.ty;$("c_base").value=saved.c||"";$("c_flow").value=saved.fl||"";$("c_ride").value=saved.rd||"";}
+$("c_base").value="";$("c_flow").value="";
 fillSgg(+$("c_sido").value,saved&&saved.g);
 calc();
 
@@ -509,14 +563,22 @@ async function category(k,code,c,radius,pages){const svc=k.maps.services,OK=svc.
  await new Promise(done=>{let n=0;ps.categorySearch(code,(data,st,pg)=>{if(st===OK){for(const d of data)out.push({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name,lat:+d.y,lng:+d.x,line:+d.distance});
    n++;if(pg&&pg.hasNextPage&&n<pages)pg.nextPage();else done();}else done();},{location:new k.maps.LatLng(c.lat,c.lng),radius,sort:svc.SortBy.DISTANCE});});
  return out.sort((a,b)=>a.line-b.line);}
+async function keywordShops(k,qs,c,radius,re){const svc=k.maps.services,OK=svc.Status.OK,ps=new svc.Places(),seen=new Set(),out=[];
+ for(const q of qs){await new Promise(done=>{let n=0;ps.keywordSearch(q,(data,st,pg)=>{if(st===OK){for(const d of data)if(!seen.has(d.id)&&re.test(d.category_name||"")){seen.add(d.id);out.push({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name,lat:+d.y,lng:+d.x,line:+d.distance});}
+   n++;if(pg&&pg.hasNextPage&&n<3)pg.nextPage();else done();}else done();},{location:new k.maps.LatLng(c.lat,c.lng),radius,sort:svc.SortBy.DISTANCE});});}
+ return out.filter(p=>p.line<=radius).sort((a,b)=>a.line-b.line);}
+let lastData=null;
 async function run(addr){
- addr=addr.trim();if(!addr)return;$("go").disabled=true;setStatus("카카오 지도 불러오는 중…");
+ addr=addr.trim();if(!addr)return;
+ if(prevAddr!==null&&prevAddr!==addr&&($("c_pind").value||$("c_psale").value)){$("c_pind").value="";$("c_psale").value="";prevAddr=null;prevCleared=true;calc();}
+ $("go").disabled=true;setStatus("카카오 지도 불러오는 중…");
  try{
   const k=await loadSdk();
   setStatus("주소 찾는 중…");
   const c=await geocode(k,addr);if(!c)throw{code:"not_found"};
-  setStatus("주변 카페와 역을 찾는 중…");
-  const [cafes,stations]=await Promise.all([category(k,"CE7",c,500,3),category(k,"SW8",c,1500,1)]);
+  setStatus(`주변 ${IN.noun}·역을 찾는 중…`);
+  const shopsP=IN.k==="cvs"?category(k,"CS2",c,500,3):IN.k==="bakery"?keywordShops(k,["베이커리","빵집","제과점","파리바게뜨","뚜레쥬르"],c,500,IN.re):category(k,"CE7",c,500,3);
+  const [cafes,stations]=await Promise.all([shopsP,category(k,"SW8",c,1500,1)]);
   const st=stations.slice(0,3);
   let si=detectSido(c.region||addr);if(si<0)si=detectSido(addr);
   if(si>0)$("c_sido").value=si;
@@ -532,10 +594,10 @@ async function run(addr){
   setStatus("버스정류장 찾는 중…");
   const bus=await busStops(c.lat,c.lng,300);lastBus=busSum(bus);
   lastDong=null;if(isSeoul(si)){setStatus("행정동 생활인구 찾는 중…");lastDong=await findDong(c.lat,c.lng);}
-  const data={addr,at:Date.now(),si,g,ty:$("c_type").value,c,stations:st,cafes,bus,dong:lastDong};
-  render(data);calc();
-  const rec=(store.get("sk2_recent")||[]).filter(x=>x.addr!==addr);rec.unshift(data);store.set("sk2_recent",rec.slice(0,5));renderRecent();
-  setStatus(`${addr} 분석 완료. 역 ${st.length}곳, 반경 500m 카페 ${cafes.length}곳${bus?`, 300m 버스정류장 ${bus.length}곳`:""}을 찾았어요.${lastDong?` 행정동은 ${lastDong.n}이에요.`:""}${tyMsg}`);
+  const data={ind:IN.k,addr,at:Date.now(),si,g,ty:$("c_type").value,c,stations:st,cafes,bus,dong:lastDong};
+  lastData=data;render(data);calc();
+  const rec=(store.get("sk2_recent")||[]).filter(x=>x.addr!==addr);rec.unshift(data);store.set("sk2_recent",rec.slice(0,8));renderRecent();
+  setStatus(`${addr} ${IN.noun} 분석 완료. 역 ${st.length}곳, 반경 500m ${IN.noun} ${cafes.length}곳${bus?`, 300m 버스정류장 ${bus.length}곳`:""}을 찾았어요.${lastDong?` 행정동은 ${lastDong.n}이에요.`:""}${tyMsg}`);
  }catch(e){setStatus(ERR[e&&e.code]||"카카오 지도를 부르는 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요. 아래 조건을 직접 넣어도 계산은 돼요.");}
  $("go").disabled=false;
 }
@@ -556,26 +618,38 @@ async function drawMap(d){
  d.cafes.forEach(p=>dot(p,brandOf(p)?"b":"c"));(d.bus||[]).forEach(p=>dot(p,"p"));d.stations.forEach(p=>dot(p,"s"));dot({name:d.c.name,lat:d.c.lat,lng:d.c.lng},"o");
  const bounds=new k.maps.LatLngBounds();bounds.extend(ctr);[...d.stations.slice(0,1),...d.cafes].forEach(p=>bounds.extend(new k.maps.LatLng(p.lat,p.lng)));
  kmap.relayout();kmap.setBounds(bounds,30,30,30,30);
- $("mapCap").textContent=`카페 ${d.cafes.length}곳 · 역 ${d.stations.length}곳${d.bus?` · 정류장 ${d.bus.length}곳`:""}`;$("mapInfo").textContent="점을 누르면 이름과 거리가 나와요.";
+ $("mapCap").textContent=`${IN.noun} ${d.cafes.length}곳 · 역 ${d.stations.length}곳${d.bus?` · 정류장 ${d.bus.length}곳`:""}`;$("mapInfo").textContent="점을 누르면 이름과 거리가 나와요.";
 }
 function render(d){
  drawMap(d);
  const near=d.cafes.filter(p=>p.line<=300).length;
  const max=Math.max(300,...d.cafes.map(p=>p.line));
- $("compTitle").textContent=`반경 500m 카페 ${d.cafes.length}곳 (300m 안 ${near}곳)`;
- $("comp").innerHTML=d.cafes.length?d.cafes.map(p=>li(p,max)).join(""):`<li class="note">찾은 카페가 없어요.</li>`;
+ $("compTitle").textContent=`반경 500m ${IN.noun} ${d.cafes.length}곳 (300m 안 ${near}곳)`;
+ $("comp").innerHTML=d.cafes.length?d.cafes.map(p=>li(p,max)).join(""):`<li class="note">찾은 곳이 없어요.</li>`;
  const smax=Math.max(500,...d.stations.map(p=>p.line));
  $("sta").innerHTML=d.stations.length?d.stations.map(p=>li(p,smax)).join(""):`<li class="note">1.5km 안에서 지하철역을 찾지 못했어요.</li>`;
  renderBus(d.c?d.bus:undefined);
 }
 function renderRecent(){const r=store.get("sk2_recent")||[];$("recent").innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.addr)}</button>`).join("");}
-$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=busSum(d.bus);lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);if(d.bus===undefined&&d.c)busStops(d.c.lat,d.c.lng,300).then(b=>{d.bus=b;lastBus=busSum(b);render(d);renderFlow();});const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
+$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;if((d.ind||"cafe")!==IN.k)setInd(d.ind||"cafe",false);lastData=d;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=busSum(d.bus);lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);if(d.bus===undefined&&d.c)busStops(d.c.lat,d.c.lng,300).then(b=>{d.bus=b;lastBus=busSum(b);render(d);renderFlow();});const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
 $("f").addEventListener("submit",e=>{e.preventDefault();run($("addr").value);});
+function setInd(k,rerun){IN=IND[k]||IND.cafe;store.set("sk_ind",IN.k);
+ SIDO.forEach((s,i)=>{const t=IN.tot[i];s[2]=t[0];s[3]=t[1];s[4]=t[2];s[5]=t[3];s[6]=IN.bins[i];CPI24[i]=IN.cpi24[i];CPINOW[i]=IN.cpiNow[i];});
+ F.n=IN.n;F.br=IN.br;BRANDS.length=0;BRANDS.push(...IN.brands);
+ document.querySelectorAll(".iN").forEach(e=>e.textContent=IN.noun);document.querySelectorAll(".iS").forEach(e=>e.textContent=IN.stat);document.querySelectorAll(".iC").forEach(e=>e.textContent=IN.cpiShort);
+ document.querySelectorAll("#ind button").forEach(b=>b.setAttribute("aria-checked",b.dataset.k===IN.k?"true":"false"));
+ $("sidoNote").textContent=`2026년 11월 가격 기준으로 바꾼 값이에요. 시도별 ${IN.cpiName} 소비자물가지수가 2024년 평균 대비 오른 만큼 곱했어요. 물가는 가격만 반영하고 손님 수 변화는 반영하지 않아요. 국가데이터처 서비스업조사 2024년, ${IN.code}. 연 매출액을 사업체수로 나눈 뒤 12로 나눈 평균이에요. 매출이 큰 소수 점포 때문에 평균이 중간값보다 높게 나와요.${IN.k==="cafe"?"":" 매출 규모 분포는 공개되지 않은 칸(비밀보호)을 0으로 셌어요."}${IN.brNote?" "+IN.brNote:""}`;
+ renderFactors();
+ const a=$("addr").value.trim();
+ if(rerun&&a&&lastData){lastData=null;run(a);}else{if(rerun)setStatus(`${IN.noun} 기준으로 바꿨어요. 주소를 넣고 분석하기를 누르면 주변 점포를 찾아요.`);calc();}
+}
+$("ind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.k===IN.k)return;setInd(b.dataset.k,true);});
+{const k0=store.get("sk_ind");if(k0&&IND[k0]&&k0!=="cafe")setInd(k0,false);}
 renderRecent();
 if(!(store.get("sk2_recent")||[]).length)$("addr").value="서울 종로구 세종대로 172";
 if(!KAKAO_KEY||/여기에/.test(KAKAO_KEY))setStatus(ERR.no_key);
-}
 $("f").addEventListener("submit",()=>{$("addr").blur();window.scrollTo({top:0,behavior:"smooth"});});
+}
 </script>
 </body>
 </html>
