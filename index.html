@@ -32,14 +32,15 @@ button:disabled{opacity:.55;cursor:default}
 #addr:focus{outline:none;border-color:var(--slate);background:var(--bg)}
 #go{flex:none;min-height:50px;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;white-space:nowrap}
 /* 소개 */
-.intro{padding:18px 0 0}
-.intro h1{font-size:clamp(26px,7vw,34px);letter-spacing:-.02em;font-weight:800}
-.intro p{margin:6px 0 0;font-size:15px;color:var(--mute)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.intro{padding:14px 0 0}
+.intro h1{font-size:clamp(24px,6.6vw,34px);letter-spacing:-.02em;font-weight:800}
+.intro p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
 .chips:empty{display:none}
-.chips button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#status{font-size:15px;line-height:1.5}
-#status:not(:empty){margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--panel)}
+.chips button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status{font-size:14px;line-height:1.5;color:var(--mute)}
+#status:not(:empty){margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--panel)}
 /* 결과 첫 화면 */
 .answer{margin-top:16px;padding:20px 18px 18px;border-radius:18px;background:var(--pale)}
 .answer .label{font-size:15px;font-weight:700;color:var(--slate)}
