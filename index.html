@@ -231,7 +231,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
     <label><span class="h">좌석 수</span><input id="m_seat" type="number" inputmode="numeric" min="0" placeholder="예: 60"></label>
    </div>
   </div>
-  <ul class="note" style="margin-top:10px;padding-left:18px"><li>경쟁점·집객시설·아파트: 카카오맵 장소 검색 결과, 거리는 직선 거리</li><li>경쟁점: 브랜드별 가까운 15곳까지 집계</li><li>집객시설: 시설 종류별 반경 3km 안에서 검색</li><li>반경 500m 직장인구: 서울시 상권분석서비스 직장인구(행정동) 2026년 2분기, 서울신용보증재단</li><li>직장인구 계산: 행정동 안에 고르게 있다고 가정</li><li>경기·인천 직장인구: 행정동 자료가 없어 시군구 값</li><li>아파트: 단지 이름과 거리만 표시, 세대수·실거래가 제외</li><li>서울 교통량: 「2024 서울특별시 교통량 조사자료」(서울 열린데이터광장 OA-15064) 조사 지점 139곳</li><li>서울 지점 위치: 자료의 지번을 카카오맵으로 찾은 좌표</li><li>경기·인천 교통량: 국토교통부 교통량정보제공시스템 일반국도·지방도·국가지원지방도 조사 지점 506곳, 2025년 연평균 일교통량(양방향)</li><li>교통량 한계: 큰 도로 값이라 매장 앞 골목과 다를 수 있음</li><li>국토부 자료 한계: 시 관리 도로 제외, 수원·성남·부천 도심과 인천 시내(강화·계양 3곳 외)는 지점 거의 없음</li><li>현장 확인 배수(층·가시성·좌석 수): 가정값, 확인 필요</li></ul>
+  <ul class="note" style="margin-top:10px;padding-left:18px"><li>경쟁점·집객시설·아파트: 카카오맵 장소 검색 결과, 거리는 직선 거리</li><li>경쟁점: 브랜드별 가까운 15곳까지 집계</li><li>집객시설: 시설 종류별 반경 3km 안에서 검색</li><li>반경 500m 직장인구: 서울시 상권분석서비스 직장인구(행정동) 2026년 2분기, 서울신용보증재단</li><li>직장인구 계산: 행정동 안에 고르게 있다고 가정</li><li>경기·인천 직장인구: 행정동 자료가 없어 시군구 값</li><li>아파트 세대수: 한국부동산원 공동주택 단지 식별정보(기본정보) 2026년 8월 31일 기준, 서울·경기·인천 아파트 20,280개 단지(2025년 사용승인분까지)</li><li>세대수 연결: 카카오맵 지번 주소와 같은 필지, 없으면 같은 동 안 단지명으로 연결, 못 찾은 단지는 표시 안 함</li><li>아파트 실거래가: 미포함</li><li>서울 교통량: 「2024 서울특별시 교통량 조사자료」(서울 열린데이터광장 OA-15064) 조사 지점 139곳</li><li>서울 지점 위치: 자료의 지번을 카카오맵으로 찾은 좌표</li><li>경기·인천 교통량: 국토교통부 교통량정보제공시스템 일반국도·지방도·국가지원지방도 조사 지점 506곳, 2025년 연평균 일교통량(양방향)</li><li>교통량 한계: 큰 도로 값이라 매장 앞 골목과 다를 수 있음</li><li>국토부 자료 한계: 시 관리 도로 제외, 수원·성남·부천 도심과 인천 시내(강화·계양 3곳 외)는 지점 거의 없음</li><li>현장 확인 배수(층·가시성·좌석 수): 가정값, 확인 필요</li></ul>
  </section>
 
  <section id="mapSec" class="sec">
@@ -630,7 +630,7 @@ const fmtD=x=>x==null?"—":(x>=1000?(x/1000).toFixed(1)+"km":Math.round(x).toLo
 const fmtP=v=>v>=10000?(v/10000).toFixed(1)+"만 명":v.toLocaleString("ko-KR")+"명";
 // 키워드 검색 한 페이지(최대 15곳), 주소에서 가까운 순
 async function kwNear(k,q,c,radius){const svc=k.maps.services,OK=svc.Status.OK,ps=new svc.Places();
- return new Promise(done=>ps.keywordSearch(q,(data,st,pg)=>{if(st===OK)done({ok:true,more:!!(pg&&pg.hasNextPage),list:data.map(d=>({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name||"",lat:+d.y,lng:+d.x,line:d.distance!==""&&d.distance!=null?+d.distance:Math.round(hav(c.lat,c.lng,+d.y,+d.x))}))});else done({ok:st===svc.Status.ZERO_RESULT,more:false,list:[]});},{location:new k.maps.LatLng(c.lat,c.lng),radius,sort:svc.SortBy.DISTANCE}));}
+ return new Promise(done=>ps.keywordSearch(q,(data,st,pg)=>{if(st===OK)done({ok:true,more:!!(pg&&pg.hasNextPage),list:data.map(d=>({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,jb:d.address_name||"",cat:d.category_name||"",lat:+d.y,lng:+d.x,line:d.distance!==""&&d.distance!=null?+d.distance:Math.round(hav(c.lat,c.lng,+d.y,+d.x))}))});else done({ok:st===svc.Status.ZERO_RESULT,more:false,list:[]});},{location:new k.maps.LatLng(c.lat,c.lng),radius,sort:svc.SortBy.DISTANCE}));}
 async function exBrands(k,c){
  const res=await Promise.all(EX_BRANDS.map(b=>kwNear(k,b[0],c,2000).catch(()=>null)));
  if(res.every(r=>!r||!r.ok))return null;
@@ -645,9 +645,32 @@ async function exWork(lat,lng){const D=await loadDong();if(!D||!Array.isArray(D.
  for(let dx=-R+st/2;dx<R;dx+=st)for(let dy=-R+st/2;dy<R;dy+=st){if(dx*dx+dy*dy>R*R)continue;cells++;const d=at(lng+dx/kx,lat+dy/ky);
   if(!d||!(d.w>=0)||!(d.k>0)){miss++;continue;}sum+=d.w/d.k*(st*st/1e6);per.set(d.n,(per.get(d.n)||0)+1);}
  return{v:Math.round(sum),cells,miss,dongs:[...per.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>({n,pct:Math.round(c/cells*100)})),home:home?{n:home.n,w:home.w>=0?home.w:null}:null};}
+// 단지 지번 주소 -> 세대수 (한국부동산원 공동주택 단지 식별정보 2026-08-31)
+const APT_NORM=s=>s.replace(/\s|시/g,"");
+const aptNm=s=>s.replace(/\(.*?\)/g,"").replace(/\s*\d+동$/,"").replace(/아파트/g,"").replace(/\s/g,"");
+function aptMatch(IDX,getFile,addr,name){ // returns Promise<{hh,dn,y,how}|null>
+ const t=(addr||"").trim().split(/\s+/);if(t.length<3)return Promise.resolve(null);
+ const sd=t[0],rest=t.slice(1);let code=null,n=0;
+ for(const k of [2,1]){if(rest.length<=k)continue;const c=IDX[APT_NORM(sd+rest.slice(0,k).join(""))];if(c){code=c;n=k;break;}}
+ if(!code)return Promise.resolve(null);
+ return getFile(code).then(F=>{if(!F||!F.d)return null;
+  let lot=rest[rest.length-1];let dt=rest.slice(n,-1);
+  if(dt.length&&dt[dt.length-1]==="산"){dt=dt.slice(0,-1);lot="산"+lot;}
+  let D=F.d[dt.join(" ")];if(!D&&dt.length>1)D=F.d[dt[dt.length-1]];if(!D)return null;
+  const hit=(r,how)=>r?{hh:r[0],dn:r[1],y:r[2],how,key:code+"|"+r[3]+"|"+r[0]}:null;
+  if(D[lot])return hit(D[lot],"지번");
+  const nm=aptNm(name||"");
+  if(nm.length>=2){const c=Object.values(D).filter(r=>{const a=aptNm(r[3]);return a.length>=2&&(nm.includes(a)||a.includes(nm));});
+   const u=[...new Map(c.map(r=>[r[3],r])).values()];if(u.length===1)return hit(u[0],"단지명");}
+  return null;});}
+let aptIdxP=null;const aptFP={};
+function loadAptIdx(){if(!aptIdxP){aptIdxP=fetch("apt/index.json").then(r=>r.ok?r.json():null).then(x=>{if(!x||!x.i)return null;const o={};for(const[k,v]of Object.entries(x.i))o[APT_NORM(k)]=v;return o;}).catch(()=>null);aptIdxP.then(x=>{if(!x)aptIdxP=null;});}return aptIdxP;}
+function loadAptF(c){if(!/^\d{5}$/.test(c))return Promise.resolve(null);if(!aptFP[c]){aptFP[c]=fetch("apt/"+c+".json").then(r=>r.ok?r.json():null).catch(()=>null);aptFP[c].then(x=>{if(!x)delete aptFP[c];});}return aptFP[c];}
 async function exApt(k,c){const r=await kwNear(k,"아파트",c,1000);if(!r.ok)return null;
- const list=r.list.filter(p=>/아파트/.test(p.cat)&&!/상가|관리사무소/.test(p.name)).map(p=>({n:p.name,id:p.id,d:p.line}));
- return{list,cap:r.more&&list.length>=15};}
+ const list=r.list.filter(p=>/아파트/.test(p.cat)&&!/상가|관리사무소/.test(p.name)).map(p=>({n:p.name,id:p.id,d:p.line,jb:p.jb}));
+ const IDX=await loadAptIdx().catch(()=>null);let hhOk=!!IDX;
+ if(IDX)await Promise.all(list.map(p=>aptMatch(IDX,loadAptF,p.jb,p.n).then(m=>{p.m=m;}).catch(()=>{p.m=null;})));
+ return{list,cap:r.more&&list.length>=15,hhOk};}
 // 정확도 순 검색 3페이지(최대 45곳)를 받아 가까운 순으로 정렬 (가까운 순 검색은 백화점 안 매장 같은 곳이 먼저 나와서)
 async function kwAcc(k,q,c,radius){const svc=k.maps.services,OK=svc.Status.OK,ps=new svc.Places(),out=[];
  return new Promise(done=>{let n=0;ps.keywordSearch(q,(data,st,pg)=>{if(st===OK){for(const d of data)out.push({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name||"",lat:+d.y,lng:+d.x,line:d.distance!==""&&d.distance!=null?+d.distance:Math.round(hav(c.lat,c.lng,+d.y,+d.x))});n++;if(pg&&pg.hasNextPage&&n<3)return pg.nextPage();done({ok:true,list:out});}else done({ok:st===svc.Status.ZERO_RESULT||out.length>0,list:out});},{location:new k.maps.LatLng(c.lat,c.lng),radius});});}
@@ -675,13 +698,16 @@ function renderEx(ex,si,note){const el=$("exCards");
  else{const cov=W.cells?1-W.miss/W.cells:0;
   out.push(card("반경 500m 직장인구","서울 2026년 2분기",cov<.5?"자료 부족":`약 ${fmtP(Math.round(W.v/100)*100)}`,`원 안에 걸친 행정동의 직장인구를 면적 비율로 나눠 더한 추정치.${cov<.97&&cov>=.5?` 원의 ${Math.round((1-cov)*100)}%는 자료가 없어 제외.`:""}`,
    [...W.dongs.map(d=>R(`${d.n} 비중`,`${d.pct}%`,"")),W.home&&W.home.w!=null?R(`${W.home.n} 전체 직장인구`,fmtP(W.home.w),"주소가 있는 행정동"):"",sggRow]));}
- // 3 주변 아파트 (이 버전은 단지 이름과 거리만)
+ // 3 주변 아파트 (세대수: 한국부동산원 단지 식별정보, 지번으로 연결)
  const A=ex.apt;
  if(A===undefined)out.push(wait("주변 아파트 단지"));else if(!A)out.push(fail("주변 아파트 단지"));
  else if(!A.list.length)out.push(card("주변 아파트 단지","직선 1km","1km 안 아파트 없음","카카오 지도에서 주소 주변 아파트 못 찾음.",[]));
  else{const n5=A.list.filter(p=>p.d<=500).length;
-  out.push(card("주변 아파트 단지","직선 1km",`${A.list.length}개 단지${A.cap?" 이상":""}`,`500m 안 ${n5}개 단지. 이 버전은 세대수·실거래가 미포함.`,
-   A.list.slice(0,5).map(p=>R(p.n.replace(/아파트$/,""),fmtD(p.d),""))));}
+  const seen=new Set(),hit=[];for(const p of A.list)if(p.m&&!seen.has(p.m.key)){seen.add(p.m.key);hit.push(p);}
+  const sum=hit.reduce((a,p)=>a+p.m.hh,0),sum5=hit.filter(p=>p.d<=500).reduce((a,p)=>a+p.m.hh,0);
+  const note=A.hhOk===undefined?`500m 안 ${n5}개 단지. 세대수는 주소 다시 조회 시 표시.`:A.hhOk?(hit.length?`500m 안 ${n5}개 단지. 세대수 확인 ${hit.length}개 단지, 합계 ${sum.toLocaleString("ko-KR")}세대 (500m 안 ${sum5.toLocaleString("ko-KR")}세대). 실거래가 미포함.`:`500m 안 ${n5}개 단지. 세대수 자료와 연결된 단지 없음. 실거래가 미포함.`):`500m 안 ${n5}개 단지. 세대수 자료 불러오기 실패. 실거래가 미포함.`;
+  out.push(card("주변 아파트 단지","직선 1km",`${A.list.length}개 단지${A.cap?" 이상":""}`,note,
+   A.list.slice(0,5).map(p=>R(p.n.replace(/아파트$/,""),fmtD(p.d),p.m?`${p.m.hh.toLocaleString("ko-KR")}세대 · ${p.m.dn}개 동${p.m.y?` · ${p.m.y}년 사용승인`:""}`:(A.hhOk?"세대수 자료 없음":"")))));}
  // 4 집객 시설
  const T=ex.att;
  if(T===undefined)out.push(wait("집객 시설까지 거리"));else if(!T)out.push(fail("집객 시설까지 거리"));
