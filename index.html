@@ -642,7 +642,10 @@ async function exWork(lat,lng){const D=await loadDong();if(!D||!Array.isArray(D.
 async function exApt(k,c){const r=await kwNear(k,"아파트",c,1000);if(!r.ok)return null;
  const list=r.list.filter(p=>/아파트/.test(p.cat)&&!/상가|관리사무소/.test(p.name)).map(p=>({n:p.name,id:p.id,d:p.line}));
  return{list,cap:r.more&&list.length>=15};}
-async function exAtt(k,c){const res=await Promise.all(ATT.map(a=>kwNear(k,a[1],c,3000).catch(()=>null)));
+// 정확도 순 검색 3페이지(최대 45곳)를 받아 가까운 순으로 정렬 (가까운 순 검색은 백화점 안 매장 같은 곳이 먼저 나와서)
+async function kwAcc(k,q,c,radius){const svc=k.maps.services,OK=svc.Status.OK,ps=new svc.Places(),out=[];
+ return new Promise(done=>{let n=0;ps.keywordSearch(q,(data,st,pg)=>{if(st===OK){for(const d of data)out.push({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name||"",lat:+d.y,lng:+d.x,line:d.distance!==""&&d.distance!=null?+d.distance:Math.round(hav(c.lat,c.lng,+d.y,+d.x))});n++;if(pg&&pg.hasNextPage&&n<3)return pg.nextPage();done({ok:true,list:out});}else done({ok:st===svc.Status.ZERO_RESULT||out.length>0,list:out});},{location:new k.maps.LatLng(c.lat,c.lng),radius});});}
+async function exAtt(k,c){const res=await Promise.all(ATT.map(a=>kwAcc(k,a[1],c,3000).catch(()=>null)));
  if(res.every(r=>!r||!r.ok))return null;
  return ATT.map((a,i)=>{const r=res[i];if(!r||!r.ok)return{a:a[0],near:null,ok:false};const p=r.list.filter(p=>a[2].test(p.cat)).sort((x,y)=>x.line-y.line)[0];return{a:a[0],ok:true,near:p?{n:p.name,id:p.id,d:p.line}:null};});}
 let exTok=0;
