@@ -163,7 +163,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rep .rh h1{font-size:19px;font-weight:800;line-height:1.2}
 .rep .rh p{margin:3px 0 0;font-size:12px;font-weight:500}
 .rep .rh span{flex:none;font-size:10.5px;opacity:.9;text-align:end}
-.rep .top{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px;margin-top:10px}
+.rep .top{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;margin-top:10px}
 .rep .ans{padding:12px 14px;border-radius:10px;background:#e3ecf0}
 .rep .ans .l{font-size:11px;font-weight:700;color:#2e6f8e}
 .rep .ans .m{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:2px 0 4px}
@@ -174,6 +174,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rep .cond li span{color:#545b60}.rep .cond li b{text-align:end}
 .rep .mp{border:1px solid #dde3e7;border-radius:10px;overflow:hidden;background:#f3f6f8}
 .rep .mp svg{display:block;width:100%;height:auto}
+.rep .mpw{position:relative}.rep .mpw .osm{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}.rep .mpw>*:not(.osm){position:relative;z-index:1}
 .rep .mp p{margin:0;padding:3px 6px 4px;font-size:9px;color:#545b60;background:#fff}
 .rep h2{margin:12px 0 0;font-size:12.5px;font-weight:800;display:flex;gap:8px;align-items:baseline}
 .rep h2 small{font-size:9.5px;font-weight:500;color:#545b60}
@@ -875,13 +876,26 @@ const A4W=794,A4H=1123;
 const MAP_CSS=".rmap text{font:13px 'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;fill:#121212}.rmap .mut{fill:#545b60}.rmap .lab{paint-order:stroke;stroke:#f3f6f8;stroke-width:4px;stroke-linejoin:round}.rmap .ring{fill:none;stroke:#545b60;stroke-dasharray:4 5;stroke-width:1.2}.rmap .ring2{fill:none;stroke:#dde3e7;stroke-width:1}";
 const VARS={"--bus":"#b8860b","--panel":"#f3f6f8","--slate":"#2e6f8e","--bg":"#ffffff","--ink":"#121212","--mute":"#545b60","--line":"#dde3e7","--accent":"#e3120b"};
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")];};
-function mapClone(){const d=lastData;if(!d||!d.c)return "";const W=340,H=300,cx=W/2,cy=H/2,k=135/500,ky=110540,kx=111320*Math.cos(d.c.lat*Math.PI/180);
- const xy=p=>[cx+(p.lng-d.c.lng)*kx*k,cy-(p.lat-d.c.lat)*ky*k],inb=([x,y])=>x>6&&x<W-6&&y>6&&y<H-6;
+// 리포트 바탕 지도: 오픈스트리트맵 타일(줌 15)을 캔버스에 그려 그림으로 넣음. 출처 표기 필요
+const OSM_Z=15;let repMapP=Promise.resolve(),repTok=0;
+function merc(lat,lng){const n=256*2**OSM_Z,s=Math.sin(lat*Math.PI/180);return [(lng+180)/360*n,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n];}
+function osmImg(c,W,H){const [X0,Y0]=merc(c.lat,c.lng),S=2,cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;const x=cv.getContext("2d");
+ const L=X0-W/2,T=Y0-H/2,jobs=[];
+ for(let tx=Math.floor(L/256);tx<=Math.floor((L+W)/256);tx++)for(let ty=Math.floor(T/256);ty<=Math.floor((T+H)/256);ty++)
+  jobs.push(new Promise((ok,no)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{x.drawImage(im,(tx*256-L)*S,(ty*256-T)*S,256*S,256*S);ok();};im.onerror=()=>no(new Error("tile"));im.src=`https://tile.openstreetmap.org/${OSM_Z}/${tx}/${ty}.png`;}));
+ const tm=new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000));
+ return Promise.race([Promise.all(jobs),tm]).then(()=>{x.fillStyle="rgba(255,255,255,.2)";x.fillRect(0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",.9);}).catch(()=>null);}
+function loadRepMap(){const d=lastData,t=++repTok;if(!d||!d.c){repMapP=Promise.resolve();return;}
+ repMapP=osmImg(d.c,340,300).then(u=>{if(!u||t!==repTok)return;const w=$("rep").querySelector(".mpw");if(!w)return;
+  const im=new Image();im.className="osm";im.alt="";im.src=u;w.prepend(im);const b=w.querySelector("svg .bgr");if(b)b.setAttribute("fill","none");
+  const cp=w.parentElement.querySelector(".osmc");if(cp)cp.hidden=false;return new Promise(r=>{if(im.complete)r();else{im.onload=r;im.onerror=r;}});});}
+function mapClone(){const d=lastData;if(!d||!d.c)return "";const W=340,H=300,cx=W/2,cy=H/2,k=2**OSM_Z/(156543.03392*Math.cos(d.c.lat*Math.PI/180)),[X0,Y0]=merc(d.c.lat,d.c.lng);
+ const xy=p=>{const [a,b]=merc(p.lat,p.lng);return [cx+a-X0,cy+b-Y0];},inb=([x,y])=>x>6&&x<W-6&&y>6&&y<H-6;
  let g=`<circle cx="${cx}" cy="${cy}" r="${(500*k).toFixed(1)}" fill="none" stroke="#dde3e7" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${(300*k).toFixed(1)}" fill="none" stroke="#545b60" stroke-width="1.2" stroke-dasharray="4 5"/><text x="${cx+300*k*.71+3}" y="${cy-300*k*.71-3}" font-size="11" fill="#545b60">300m</text><text x="${cx+500*k*.71+3}" y="${cy-500*k*.71-3}" font-size="11" fill="#545b60">500m</text>`;
  for(const p of d.cafes){const q=xy(p);if(inb(q))g+=brandOf(p)?`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4.5" fill="#121212"/>`:`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="#fff" stroke="#2e6f8e" stroke-width="1.5"/>`;}
  for(const p of d.stations.slice(0,4)){const q=xy(p);if(!inb(q))continue;g+=`<rect x="${(q[0]-5).toFixed(1)}" y="${(q[1]-5).toFixed(1)}" width="10" height="10" fill="#00704a"/><text x="${(q[0]+8).toFixed(1)}" y="${(q[1]+4).toFixed(1)}" font-size="12" font-weight="700" fill="#121212" stroke="#f3f6f8" stroke-width="3" paint-order="stroke">${esc(String(p.name).replace(/\s*\d+호선.*$/,""))}</text>`;}
  g+=`<circle cx="${cx}" cy="${cy}" r="6.5" fill="#e3120b" stroke="#fff" stroke-width="2"/>`;
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif"><rect width="100%" height="100%" fill="#f3f6f8"/>${g}</svg>`;}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif"><rect class="bgr" width="100%" height="100%" fill="#f3f6f8"/>${g}</svg>`;}
 function trimCards(html,max){const box=document.createElement("div");box.innerHTML=html;
  box.querySelectorAll(".card").forEach(c=>{const rs=[...c.querySelectorAll(":scope>.r")];if(rs.length>max){rs.slice(max).forEach(r=>r.remove());const d=document.createElement("div");d.className="r";d.innerHTML=`<span class="k">외 ${rs.length-max}개 항목은 화면에서 확인</span><span class="v"></span>`;c.appendChild(d);}});
  box.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));return box.innerHTML;}
@@ -897,19 +911,19 @@ function buildRep(){const d=lastData,[y,mo,dd]=today();
  $("rep").innerHTML=`<div class="rh"><div><h1>${esc(IN.noun)} 상권 리포트</h1><p>${esc(d.addr)}</p></div><span>${y}.${mo}.${dd} 작성<br>상권조사 매출예측</span></div>
  <div class="top"><div><div class="ans"><div class="l">예상 월 매출 · ${esc(IN.stat)} 추정</div><div class="m num">${esc($("bigMid").textContent)}</div><div class="g"><span>예상 범위</span>${esc($("bigVal").textContent)}</div><div class="g sbx"><span>대형 브랜드 참고 매출</span>${esc($("bigSb").textContent)}</div><div class="u">${esc($("bigSub").textContent)}</div></div>
  <ul class="cond">${cond.map(c=>`<li><span>${esc(c[0])}</span><b>${esc(c[1])}</b></li>`).join("")}</ul></div>
- <div class="mp">${mp||'<p style="padding:20px 8px">지도 없음</p>'}${mp?`<p>${esc($("mapCap").textContent)} · 약도 · 빨간 점: 입력 주소, 초록 네모: 지하철역, 검은 점: 대형 브랜드, 테 두른 점: 그 밖의 카페</p>`:""}</div></div>
+ <div class="mp">${mp?`<div class="mpw">${mp}</div>`:'<p style="padding:20px 8px">지도 없음</p>'}${mp?`<p>${esc($("mapCap").textContent)} · <span class="osmc" hidden>바탕 지도 © OpenStreetMap contributors · </span>빨간 점: 입력 주소, 초록 네모: 지하철역, 검은 점: 대형 브랜드, 테 두른 점: 그 밖의 카페</p>`:""}</div></div>
  <h2>상권 지표 <small>배수는 예상 매출 계산에 쓰인 값</small></h2><div class="cards">${kp}</div>
  <h2>대형브랜드 입지지표 <small>화면 표시용, 현장 확인 항목만 매출에 반영</small></h2><div class="cards">${ex}</div>
- <div class="ft">출처: 국가통계포털 KOSIS 서비스업조사 2024(시도별 ${esc(IN.stat)} 매출), 소비자물가조사(${esc(IN.cpiName)}), 주민등록인구·사업체조사(시군구 거주·직장인구). 서울 열린데이터광장 지하철 승하차(2026년 11월)·생활인구(서울특별시·KT, 2026년 11월)·상권분석서비스 직장인구(2026년 2분기)·교통량 조사(2024). 인천교통공사 승하차(2026년 6월). 국토교통부 교통량(2025). 한국부동산원 공동주택 단지 정보(2026.8.31). 카카오맵 장소 검색(직선 거리). 보정 배수는 가정값, 실제 매장 매출로 검증 안 됨. 대형 브랜드 참고는 업종 평균의 단순 ${SB_MUL}배, 근거 자료 없는 참고값.</div>`;
+ <div class="ft">출처: 국가통계포털 KOSIS 서비스업조사 2024(시도별 ${esc(IN.stat)} 매출), 소비자물가조사(${esc(IN.cpiName)}), 주민등록인구·사업체조사(시군구 거주·직장인구). 서울 열린데이터광장 지하철 승하차(2026년 11월)·생활인구(서울특별시·KT, 2026년 11월)·상권분석서비스 직장인구(2026년 2분기)·교통량 조사(2024). 인천교통공사 승하차(2026년 6월). 국토교통부 교통량(2025). 한국부동산원 공동주택 단지 정보(2026.8.31). 카카오맵 장소 검색(직선 거리). 리포트 바탕 지도 © OpenStreetMap contributors(오픈스트리트맵, 불러오지 못하면 약도만 표시). 보정 배수는 가정값, 실제 매장 매출로 검증 안 됨. 대형 브랜드 참고는 업종 평균의 단순 ${SB_MUL}배, 근거 자료 없는 참고값.</div>`;
  const rep=$("rep");return rep.scrollHeight;}
 function fitRep(){const sc=$("repScroll"),f=$("repFit"),r=$("rep");const w=Math.max(200,sc.clientWidth-28),k=Math.min(1,w/A4W);
- f.style.width=A4W+"px";f.style.transform=`scale(${k})`;f.style.height=(r.offsetHeight*k)+"px";f.style.marginBottom=(-(r.offsetHeight*(1-k)))+"px";
- f.style.marginLeft=k<1?"0":"auto";}
+ r.style.transformOrigin="top left";r.style.transform=k<1?`scale(${k})`:"";f.style.transform="";f.style.overflow="hidden";f.style.margin="0 auto";
+ f.style.width=Math.floor(A4W*k)+"px";f.style.height=Math.ceil(r.offsetHeight*k)+"px";}
 const repRO=new ResizeObserver(()=>{if(!$("repOv").hidden)fitRep();});repRO.observe($("repScroll"));
 let lastFocus=null;
 $("repBtn").addEventListener("click",()=>{
  if(!lastData){setStatus("주소 분석 후 한 장 리포트 사용 가능.");$("addr").focus();return;}
- lastFocus=document.activeElement;const h=buildRep();$("repOv").hidden=false;document.body.style.overflow="hidden";
+ lastFocus=document.activeElement;const h=buildRep();loadRepMap();$("repOv").hidden=false;document.body.style.overflow="hidden";
  $("repMsg").textContent=h>A4H?"내용이 A4보다 조금 길어 PDF에서 한 장에 맞게 축소.":"";
  fitRep();$("repPdf").focus();});
 function closeRep(){$("repOv").hidden=true;document.body.style.overflow="";if(lastFocus)lastFocus.focus();}
@@ -942,7 +956,8 @@ async function saveRep(kind){const bs=[$("repPdf"),$("repJpg")],msg=$("repMsg");
  try{
   await Promise.all([lib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),...(kind==="pdf"?[lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]:[])]);
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  const c=$("rep").cloneNode(true);c.removeAttribute("id");c.style.boxShadow="none";box.appendChild(c);document.body.appendChild(box);
+  msg.textContent="바탕 지도 불러오는 중…";await repMapP;msg.textContent=(kind==="pdf"?"PDF":"JPG")+" 만드는 중…";
+  const c=$("rep").cloneNode(true);c.removeAttribute("id");c.style.boxShadow="none";c.style.transform="none";box.appendChild(c);document.body.appendChild(box);
   c.querySelectorAll("svg").forEach(v=>{try{v.replaceWith(svgToCanvas(v));}catch(e){}});
   window.scrollTo(0,0);const cv=await window.html2canvas(c,{scale:2,backgroundColor:"#ffffff",logging:false,useCORS:true,width:A4W,windowWidth:A4W,scrollX:0,scrollY:0});window.scrollTo(0,sy);
   let data;
