@@ -277,7 +277,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
  <section id="mapSec" class="sec">
   <h2>주변 지도 <small id="mapCap"></small></h2>
    <div id="kmap" class="kmap"><p class="note" style="padding:16px">주소 분석 후 지도 표시.</p></div>
-   <div class="legend"><span><i class="lg o"></i>입력 주소</span><span><i class="lg c"></i><span class="iN">카페</span></span><span><i class="lg b"></i>대형 브랜드</span><span><i class="lg s"></i>지하철역</span><span><i class="lg p"></i>버스정류장</span><span>원: 반경 300m</span></div>
+   <div class="legend"><span><i class="lg o"></i>입력 주소</span><span><i class="lg c"></i><span class="iN">카페</span></span><span><i class="lg b"></i>대형 브랜드</span><span><i class="lg s"></i>지하철역</span><span>원: 반경 300m</span></div>
    <div id="mapInfo" class="panel" style="margin-top:10px">점을 누르면 이름과 거리 표시.</div>
  </section>
 
@@ -289,11 +289,6 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
   <details class="fold">
    <summary><span class="t">가까운 지하철역<span class="s">거리와 하루 승하차</span></span></summary>
    <div class="in"><ul class="list" id="sta"><li class="note">아직 찾은 곳 없음.</li></ul></div>
-  </details>
-  <details class="fold">
-   <summary><span class="t"><span id="busTitle">가까운 버스정류장</span><span class="s">위치만 표시, 매출에는 안 씀</span></span></summary>
-   <div class="in"><ul class="list" id="bus"><li class="note">아직 찾은 곳 없음.</li></ul>
-   <p class="note">수도권(서울·경기·인천) 정류장만 수록. 반경 300m, 직선 거리 기준. 위치만 표시. 매출 계산에 버스 승하차 미사용.</p></div>
   </details>
   <details class="fold">
    <summary><span class="t">계산 과정<span class="s">기준 매출에 배수를 차례로 곱한 과정</span></span></summary>
@@ -323,7 +318,6 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
       <li>전국 시군구 거주인구 (주민등록, 2026년 11월)와 직장인구 (사업체 종사자수, 2024년)</li>
       <li>서울 행정동 427곳의 생활인구(내국인) 2026년 11월 한 달 평균과 행정동 경계 (서울시·KT, 경계는 2026년 10월 기준)</li>
       <li>수도권 지하철·전철 역별 하루 평균 승하차 (서울시 집계 2026년 11월, 인천교통공사 노선은 2026년 6월, 모두 590개 역)</li>
-      <li>수도권(서울·경기·인천) 버스정류장 위치 약 5만 7천 곳 (국토교통부, 2026년 11월 9일 수집)</li>
      </ul>
     </div>
     <div class="panel">
@@ -333,7 +327,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
       <li>생활인구는 서울만 수록. 행정동 전체 값이라 같은 동 안의 골목 차이 미반영, 여의동처럼 넓은 동은 사람 수가 크게 나옴. 생활인구 배수도 가정값, 역 승하차·상권 유형 배수와 일부 중복 가능.</li>
       <li>시군구보다 좁은 범위: 거주·직장인구는 구 전체 값이라 같은 구 안의 골목 차이 미반영.</li>
       <li>걸어서 가는 거리: 모든 거리는 직선 거리. 실제 걷는 거리는 보통 이보다 김.</li><li>카카오 장소검색은 한 번에 최대 45곳까지만 반환, <span class="iN">카페</span>가 아주 많은 곳은 일부만 집계될 수 있음.</li>
-      <li>매출 계산 승하차는 수도권 지하철·전철 역만 대상 (서울시 집계와 인천교통공사 자료). 버스정류장은 위치와 거리만 표시, 매출 미사용.</li>
+      <li>매출 계산 승하차는 수도권 지하철·전철 역만 대상 (서울시 집계와 인천교통공사 자료).</li>
       <li>역 승하차에서 신분당선 제외. 해당 역은 "자료 없는 역"으로 표시. 인천 1·2호선과 7호선 석남~까치울 구간은 인천교통공사 2026년 6월 자료로 서울 자료(2026년 11월)와 기간 상이. 승하차 배수도 가정값.</li>
       <li>보정 배수(역 거리, 상권 유형, 면적 등)는 통계가 아닌 가정값. 실제 매장 데이터로 검증 안 됨.</li>
      </ul>
@@ -346,7 +340,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
    <div class="in"><div id="factorTable" class="note"></div></div>
   </details>
  </div>
- <p class="note src">출처: 국가통계포털 KOSIS, 「서비스업조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업별 총괄</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9003&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업/매출액규모별 현황</a>. 「주민등록인구현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">행정구역(시군구)별, 성별 인구수</a>, 「사업체노동실태현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM75&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(8개시) 사업체수 및 종사자수</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM78&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(9개도) 사업체수 및 종사자수</a>. 서비스업조사 업종: 비알코올 음료점업(카페), 제과점업, 체인화 편의점. 「소비자물가조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">지출목적별 소비자물가지수(품목포함, 2020=100)</a>, 커피(외식)·빵·총지수. 지하철 승하차: 서울 열린데이터광장, 「서울시 지하철호선별 역별 승하차 인원 정보」 (2026년 11월); 인천교통공사, 「역별일별 이용인원현황」 (2026년 6월분, 2026년 6월 30일 기준 파일). 버스정류장 위치: 공공데이터포털, <a href="https://www.data.go.kr/data/15067528/fileData.do">국토교통부_전국 버스정류장 위치정보</a> (2026년 11월 9일 수집). 생활인구: 서울 열린데이터광장, 「[내국인] 행정동별 서울 생활인구(250m)」 (2026년 11월), 출처: 서울특별시·KT, 서울시 통신데이터. 행정동 경계: vuski/admdongkor (2026년 10월 1일 기준). 장소와 지도: 카카오 지도 API. KOSIS 수치를 바탕으로 한 추정은 참고용, 국가데이터처 공식 입장 아님.</p>
+ <p class="note src">출처: 국가통계포털 KOSIS, 「서비스업조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업별 총괄</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9003&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업/매출액규모별 현황</a>. 「주민등록인구현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">행정구역(시군구)별, 성별 인구수</a>, 「사업체노동실태현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM75&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(8개시) 사업체수 및 종사자수</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM78&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(9개도) 사업체수 및 종사자수</a>. 서비스업조사 업종: 비알코올 음료점업(카페), 제과점업, 체인화 편의점. 「소비자물가조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">지출목적별 소비자물가지수(품목포함, 2020=100)</a>, 커피(외식)·빵·총지수. 지하철 승하차: 서울 열린데이터광장, 「서울시 지하철호선별 역별 승하차 인원 정보」 (2026년 11월); 인천교통공사, 「역별일별 이용인원현황」 (2026년 6월분, 2026년 6월 30일 기준 파일). 생활인구: 서울 열린데이터광장, 「[내국인] 행정동별 서울 생활인구(250m)」 (2026년 11월), 출처: 서울특별시·KT, 서울시 통신데이터. 행정동 경계: vuski/admdongkor (2026년 10월 1일 기준). 장소와 지도: 카카오 지도 API. KOSIS 수치를 바탕으로 한 추정은 참고용, 국가데이터처 공식 입장 아님.</p>
 </main>
 
 <div class="repOv" id="repOv" hidden role="dialog" aria-modal="true" aria-labelledby="repT">
@@ -415,8 +409,10 @@ const RIDE_INC=["가재울","가정","가정중앙시장","간석오거리","갈
 const RIDE_SIDO=["서울","인천","경기"];
 const stNorm=n=>String(n).trim().split(/\s+/)[0].replace(/\(.*?\)/g,"").replace(/역$/,"");
 function rideOf(sts,dist,si){if(!(si>0)||!RIDE_SIDO.includes(SIDO[si][1]))return null;const seen=new Set(),used=[],miss=[];let v=0;
- for(const p of sts){const m=dist(p);if(!(m<=500))continue;const k=stNorm(p.name);if(!k||seen.has(k))continue;seen.add(k);if(RIDE[k]!=null){v+=RIDE[k];used.push(k);}else miss.push(k);}
- return{v,used,miss};}
+ const per=[],ps=new Set();
+ for(const p of sts){const m=dist(p),k=stNorm(p.name);if(k&&!ps.has(k)&&m<=1500){ps.add(k);const wm=p.walk&&p.walk.m!=null?p.walk.m:null;per.push({k,m:wm!=null?wm:m,how:wm!=null?"도보":"직선",in5:m<=500,v:RIDE[k]!=null?RIDE[k]:null});}
+  if(!(m<=500))continue;if(!k||seen.has(k))continue;seen.add(k);if(RIDE[k]!=null){v+=RIDE[k];used.push(k);}else miss.push(k);}
+ per.sort((a,b)=>a.m-b.m);return{v,used,miss,per:per.slice(0,2)};}
 let lastRide=null;
 const BRANDS=["스타벅스","투썸플레이스","메가MGC커피","메가커피","컴포즈커피","빽다방","이디야","폴바셋","할리스","커피빈","블루보틀","파스쿠찌","엔제리너스","탐앤탐스","매머드","더벤티","공차","카페베네","텐퍼센트","커피에반하다"];
 const $=id=>document.getElementById(id);
@@ -512,8 +508,8 @@ function renderFlow(){
  // 입지
  const st=parseFloat($("c_st").value)||0,fs=pick(F.st,st),rv=$("c_ride").value.trim(),ride=rv===""?null:parseFloat(rv);
  const fr=ride>0?pick(F.ride,ride):null,loc=[];
+ if(lastRide&&lastRide.per)lastRide.per.forEach((q,i)=>loc.push(R(`${i?"다음":"가장 가까운"} 역 · ${esc(q.k)}`,q.v!=null?`하루 ${fmtN(q.v)}명`:"자료 없음",`승하차 합계, ${q.how} ${Math.round(q.m).toLocaleString("ko-KR")}m · ${RIDE_INC.includes(q.k)?RIDE_INC_MONTH:RIDE_MONTH} 평균${q.in5?"":" · 500m 밖, 매출 계산 미반영"}`)));
  loc.push(R("하루 승하차 (500m 안 역)",lastRide?(lastRide.v?fmtN(lastRide.v)+"명":"역 없음"):(ride>0?fmtN(ride)+"명":"반영 안 함"),lastRide?`${RIDE_MONTH} 평균${lastRide.used.some(x=>RIDE_INC.includes(x))?" (인천교통공사 노선은 "+RIDE_INC_MONTH+")":""}${lastRide.used.length?", "+esc(lastRide.used.join("·")):""}${lastRide.miss.length?" · 자료 없는 역: "+esc(lastRide.miss.join("·")):""}`:(fr?fr[2]:"수도권 밖이거나 값 비움")));
- if(lastBus)loc.push(R("300m 안 버스정류장",`${lastBus.n}곳`,lastBus.first?esc(lastBus.first.name)+" "+lastBus.first.line.toLocaleString("ko-KR")+"m, 직선":"가까운 정류장 없음"));
  const k=[card("입지 · 역",mx(fs[1]*(fr?fr[1]:1)),`역까지 ${Math.round(st).toLocaleString("ko-KR")}m`,lastStation?`${esc(lastStation.name)}, 직선 · ${fs[2]}`:fs[2],loc)];
  // 경쟁
  const n=parseFloat($("c_n").value)||0,br=parseFloat($("c_br").value)||0,fn=pick(F.n,n),fb=pick(F.br,br);
@@ -682,13 +678,12 @@ async function run(addr){
   $("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;
   lastStation=st[0]?{m:st[0].line,name:st[0].name}:null;
   lastRide=rideOf(st,p=>p.line,si);$("c_ride").value=lastRide?lastRide.v:"";
-  setStatus("버스정류장 찾는 중…");
-  const bus=await busStops(c.lat,c.lng,300);lastBus=busSum(bus);
+  const bus=undefined;lastBus=null;
   lastDong=null;if(isSeoul(si)){setStatus("행정동 생활인구 찾는 중…");lastDong=await findDong(c.lat,c.lng);}
   const data={ind:IN.k,addr,at:Date.now(),si,g,ty:$("c_type").value,c,stations:st,cafes,bus,dong:lastDong};
   lastData=data;render(data);calc();loadMan();loadEx(data);
   const rec=(store.get("sk2_recent")||[]).filter(x=>x.addr!==addr);rec.unshift(data);store.set("sk2_recent",rec.slice(0,8));renderRecent();
-  setStatus(`${addr} ${IN.noun} 분석 완료. 역 ${st.length}곳, 반경 500m ${IN.noun} ${cafes.length}곳${bus?`, 300m 버스정류장 ${bus.length}곳`:""} 확인.${lastDong?` 행정동 ${lastDong.n}.`:""}${tyMsg}`);
+  setStatus(`${addr} ${IN.noun} 분석 완료. 역 ${st.length}곳, 반경 500m ${IN.noun} ${cafes.length}곳 확인.${lastDong?` 행정동 ${lastDong.n}.`:""}${tyMsg}`);
  }catch(e){setStatus(ERR[e&&e.code]||"카카오 지도 호출 중 문제 발생. 잠시 후 재시도 필요. 아래 조건 직접 입력 시 계산 가능.");}
  $("go").disabled=false;
 }
@@ -842,10 +837,10 @@ async function drawMap(d){
  layers.push(new k.maps.Circle({center:ctr,radius:300,strokeWeight:2,strokeColor:"#e3120b",strokeOpacity:.9,strokeStyle:"dash",fillColor:"#e3120b",fillOpacity:.08,map:kmap}));
  const dot=(p,kind)=>{const b=document.createElement("button");b.type="button";b.className="dot "+kind;b.title=p.name;b.setAttribute("aria-label",p.name);b.addEventListener("click",()=>info(p,kind));
   const o=new k.maps.CustomOverlay({position:new k.maps.LatLng(p.lat,p.lng),content:b,yAnchor:.5,xAnchor:.5,zIndex:kind==="o"?5:kind==="s"?4:kind==="b"?3:2});o.setMap(kmap);layers.push(o);};
- d.cafes.forEach(p=>dot(p,brandOf(p)?"b":"c"));(d.bus||[]).forEach(p=>dot(p,"p"));d.stations.forEach(p=>dot(p,"s"));dot({name:d.c.name,lat:d.c.lat,lng:d.c.lng},"o");
+ d.cafes.forEach(p=>dot(p,brandOf(p)?"b":"c"));d.stations.forEach(p=>dot(p,"s"));dot({name:d.c.name,lat:d.c.lat,lng:d.c.lng},"o");
  const bounds=new k.maps.LatLngBounds();bounds.extend(ctr);[...d.stations.slice(0,1),...d.cafes].forEach(p=>bounds.extend(new k.maps.LatLng(p.lat,p.lng)));
  kmap.relayout();kmap.setBounds(bounds,30,30,30,30);
- $("mapCap").textContent=`${IN.noun} ${d.cafes.length}곳 · 역 ${d.stations.length}곳${d.bus?` · 정류장 ${d.bus.length}곳`:""}`;$("mapInfo").textContent="점을 누르면 이름과 거리 표시.";
+ $("mapCap").textContent=`${IN.noun} ${d.cafes.length}곳 · 역 ${d.stations.length}곳`;$("mapInfo").textContent="점을 누르면 이름과 거리 표시.";
 }
 function render(d){
  drawMap(d);
@@ -855,10 +850,9 @@ function render(d){
  $("comp").innerHTML=d.cafes.length?d.cafes.map(p=>li(p,max)).join(""):`<li class="note">찾은 곳 없음.</li>`;
  const smax=Math.max(500,...d.stations.map(p=>p.line));
  $("sta").innerHTML=d.stations.length?d.stations.map(p=>li(p,smax)).join(""):`<li class="note">1.5km 안 지하철역 없음.</li>`;
- renderBus(d.c?d.bus:undefined);
 }
 function renderRecent(){const r=store.get("sk2_recent")||[];$("recent").innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.addr)}</button>`).join("");}
-$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;lastEx=null;if((d.ind||"cafe")!=="cafe"){$("addr").value=d.addr;run(d.addr);return;}lastData=d;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=busSum(d.bus);lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);loadMan();if(d.ex){exTok++;lastEx=d.ex;renderEx(d.ex,d.si);calc();}else loadEx(d);if(d.bus===undefined&&d.c)busStops(d.c.lat,d.c.lng,300).then(b=>{d.bus=b;lastBus=busSum(b);render(d);renderFlow();});const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
+$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;lastEx=null;if((d.ind||"cafe")!=="cafe"){$("addr").value=d.addr;run(d.addr);return;}lastData=d;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=null;lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);loadMan();if(d.ex){exTok++;lastEx=d.ex;renderEx(d.ex,d.si);calc();}else loadEx(d);const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
 $("f").addEventListener("submit",e=>{e.preventDefault();run($("addr").value);});
 function setInd(k,rerun){IN=IND[k]||IND.cafe;store.set("sk_ind",IN.k);
  SIDO.forEach((s,i)=>{const t=IN.tot[i];s[2]=t[0];s[3]=t[1];s[4]=t[2];s[5]=t[3];s[6]=IN.bins[i];CPI24[i]=IN.cpi24[i];CPINOW[i]=IN.cpiNow[i];});
@@ -884,7 +878,6 @@ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+
 function mapClone(){const d=lastData;if(!d||!d.c)return "";const W=340,H=300,cx=W/2,cy=H/2,k=135/500,ky=110540,kx=111320*Math.cos(d.c.lat*Math.PI/180);
  const xy=p=>[cx+(p.lng-d.c.lng)*kx*k,cy-(p.lat-d.c.lat)*ky*k],inb=([x,y])=>x>6&&x<W-6&&y>6&&y<H-6;
  let g=`<circle cx="${cx}" cy="${cy}" r="${(500*k).toFixed(1)}" fill="none" stroke="#dde3e7" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${(300*k).toFixed(1)}" fill="none" stroke="#545b60" stroke-width="1.2" stroke-dasharray="4 5"/><text x="${cx+300*k*.71+3}" y="${cy-300*k*.71-3}" font-size="11" fill="#545b60">300m</text><text x="${cx+500*k*.71+3}" y="${cy-500*k*.71-3}" font-size="11" fill="#545b60">500m</text>`;
- for(const p of (d.bus||[])){const q=xy(p);if(inb(q))g+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.5" fill="#b8860b"/>`;}
  for(const p of d.cafes){const q=xy(p);if(inb(q))g+=brandOf(p)?`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4.5" fill="#121212"/>`:`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="#fff" stroke="#2e6f8e" stroke-width="1.5"/>`;}
  for(const p of d.stations.slice(0,4)){const q=xy(p);if(!inb(q))continue;g+=`<rect x="${(q[0]-5).toFixed(1)}" y="${(q[1]-5).toFixed(1)}" width="10" height="10" fill="#00704a"/><text x="${(q[0]+8).toFixed(1)}" y="${(q[1]+4).toFixed(1)}" font-size="12" font-weight="700" fill="#121212" stroke="#f3f6f8" stroke-width="3" paint-order="stroke">${esc(String(p.name).replace(/\s*\d+호선.*$/,""))}</text>`;}
  g+=`<circle cx="${cx}" cy="${cy}" r="6.5" fill="#e3120b" stroke="#fff" stroke-width="2"/>`;
@@ -904,7 +897,7 @@ function buildRep(){const d=lastData,[y,mo,dd]=today();
  $("rep").innerHTML=`<div class="rh"><div><h1>${esc(IN.noun)} 상권 리포트</h1><p>${esc(d.addr)}</p></div><span>${y}.${mo}.${dd} 작성<br>상권조사 매출예측</span></div>
  <div class="top"><div><div class="ans"><div class="l">예상 월 매출 · ${esc(IN.stat)} 추정</div><div class="m num">${esc($("bigMid").textContent)}</div><div class="g"><span>예상 범위</span>${esc($("bigVal").textContent)}</div><div class="g sbx"><span>대형 브랜드 참고 매출</span>${esc($("bigSb").textContent)}</div><div class="u">${esc($("bigSub").textContent)}</div></div>
  <ul class="cond">${cond.map(c=>`<li><span>${esc(c[0])}</span><b>${esc(c[1])}</b></li>`).join("")}</ul></div>
- <div class="mp">${mp||'<p style="padding:20px 8px">지도 없음</p>'}${mp?`<p>${esc($("mapCap").textContent)} · 약도 · 빨간 점: 입력 주소, 초록 네모: 지하철역, 검은 점: 대형 브랜드, 테 두른 점: 그 밖의 카페, 노란 점: 버스정류장</p>`:""}</div></div>
+ <div class="mp">${mp||'<p style="padding:20px 8px">지도 없음</p>'}${mp?`<p>${esc($("mapCap").textContent)} · 약도 · 빨간 점: 입력 주소, 초록 네모: 지하철역, 검은 점: 대형 브랜드, 테 두른 점: 그 밖의 카페</p>`:""}</div></div>
  <h2>상권 지표 <small>배수는 예상 매출 계산에 쓰인 값</small></h2><div class="cards">${kp}</div>
  <h2>대형브랜드 입지지표 <small>화면 표시용, 현장 확인 항목만 매출에 반영</small></h2><div class="cards">${ex}</div>
  <div class="ft">출처: 국가통계포털 KOSIS 서비스업조사 2024(시도별 ${esc(IN.stat)} 매출), 소비자물가조사(${esc(IN.cpiName)}), 주민등록인구·사업체조사(시군구 거주·직장인구). 서울 열린데이터광장 지하철 승하차(2026년 11월)·생활인구(서울특별시·KT, 2026년 11월)·상권분석서비스 직장인구(2026년 2분기)·교통량 조사(2024). 인천교통공사 승하차(2026년 6월). 국토교통부 교통량(2025). 한국부동산원 공동주택 단지 정보(2026.8.31). 카카오맵 장소 검색(직선 거리). 보정 배수는 가정값, 실제 매장 매출로 검증 안 됨. 대형 브랜드 참고는 업종 평균의 단순 ${SB_MUL}배, 근거 자료 없는 참고값.</div>`;
@@ -925,12 +918,32 @@ $("repOv").addEventListener("keydown",e=>{if(e.key==="Escape")closeRep();});
 const libP={};
 function lib(src){return libP[src]||(libP[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete libP[src];no(new Error("load"));};document.head.appendChild(s);}));}
 function dlFile(name,blob){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+ // 저장용: 약도 SVG를 캔버스 그림으로 바꿔 이미지 변환 시 빠지지 않게 함
+ function svgToCanvas(svg){const r=svg.getBoundingClientRect(),vb=(svg.getAttribute("viewBox")||`0 0 ${r.width} ${r.height}`).split(/[\s,]+/).map(Number);
+  const W=Math.max(1,Math.round(r.width)),H=Math.max(1,Math.round(r.height)),S=2,cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;cv.style.cssText=`width:${W}px;height:${H}px;display:block`;
+  const x=cv.getContext("2d"),sx=W/vb[2],sy=H/vb[3];x.setTransform(S*sx,0,0,S*sy,-vb[0]*S*sx,-vb[1]*S*sy);
+  const n=(e,a)=>parseFloat(e.getAttribute(a))||0,pt=v=>v&&v!=="none"&&v!=="transparent"&&!/rgba\([^)]*,\s*0(\.0+)?\)$/.test(v)?v:null;
+  for(const e of svg.querySelectorAll("rect,circle,line,text")){const cs=getComputedStyle(e);if(cs.display==="none"||cs.visibility==="hidden")continue;
+   const fill=pt(cs.fill),stroke=pt(cs.stroke),sw=parseFloat(cs.strokeWidth)||1,da=(cs.strokeDasharray||"none")==="none"?[]:cs.strokeDasharray.split(/[\s,]+/).map(parseFloat).filter(v=>v>=0);
+   x.lineWidth=sw;x.setLineDash(da);x.lineJoin="round";x.globalAlpha=parseFloat(cs.opacity)||1;
+   const t=e.tagName.toLowerCase();
+   if(t==="text"){x.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)||13}px ${cs.fontFamily}`;const an=cs.textAnchor;x.textAlign=an==="end"?"end":an==="middle"?"center":"start";x.textBaseline="alphabetic";
+    const s=e.textContent,X=n(e,"x"),Y=n(e,"y"),so=/^stroke/.test(cs.paintOrder||"");
+    if(so&&stroke){x.strokeStyle=stroke;x.strokeText(s,X,Y);}if(fill){x.fillStyle=fill;x.fillText(s,X,Y);}if(!so&&stroke){x.strokeStyle=stroke;x.strokeText(s,X,Y);}continue;}
+   x.beginPath();
+   if(t==="circle")x.arc(n(e,"cx"),n(e,"cy"),n(e,"r"),0,Math.PI*2);
+   else if(t==="line"){x.moveTo(n(e,"x1"),n(e,"y1"));x.lineTo(n(e,"x2"),n(e,"y2"));}
+   else{const a=e.getAttribute("width"),b=e.getAttribute("height"),w=/%$/.test(a||"")?vb[2]*parseFloat(a)/100:n(e,"width"),h=/%$/.test(b||"")?vb[3]*parseFloat(b)/100:n(e,"height"),rx=n(e,"rx");
+    if(rx&&x.roundRect)x.roundRect(n(e,"x"),n(e,"y"),w,h,rx);else x.rect(n(e,"x"),n(e,"y"),w,h);}
+   if(fill&&t!=="line"){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.stroke();}}
+  x.globalAlpha=1;return cv;}
 async function saveRep(kind){const bs=[$("repPdf"),$("repJpg")],msg=$("repMsg");bs.forEach(x=>x.disabled=true);msg.textContent=(kind==="pdf"?"PDF":"JPG")+" 만드는 중…";
  const box=document.createElement("div");box.style.cssText="position:absolute;left:0;top:0;z-index:-1;width:"+A4W+"px";const sy=window.scrollY;
  try{
   await Promise.all([lib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),...(kind==="pdf"?[lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]:[])]);
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const c=$("rep").cloneNode(true);c.removeAttribute("id");c.style.boxShadow="none";box.appendChild(c);document.body.appendChild(box);
+  c.querySelectorAll("svg").forEach(v=>{try{v.replaceWith(svgToCanvas(v));}catch(e){}});
   window.scrollTo(0,0);const cv=await window.html2canvas(c,{scale:2,backgroundColor:"#ffffff",logging:false,useCORS:true,width:A4W,windowWidth:A4W,scrollX:0,scrollY:0});window.scrollTo(0,sy);
   let data;
   if(kind==="pdf"){const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
