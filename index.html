@@ -34,6 +34,8 @@ button:disabled{opacity:.55;cursor:default}
 .top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px light-dark(rgba(18,18,18,.06),rgba(0,0,0,.35))}
 .top .wrap{padding-top:10px;padding-bottom:10px}
 #f{display:flex;gap:8px}
+.intro #f{margin-top:12px}
+
 #addr{flex:1 1 auto;min-height:50px;padding:0 14px;font-size:17px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel)}
 #addr::placeholder{color:var(--mute)}
 #addr:focus{outline:none;border-color:var(--slate);background:var(--bg)}
@@ -298,10 +300,6 @@ details.more>.ctrls{margin-top:8px}
 <body>
 <header class="top">
  <div class="wrap">
-  <form id="f" autocomplete="off" role="search">
-   <input id="addr" type="text" enterkeyhint="search" placeholder="주소를 넣어주세요" aria-label="주소">
-   <button id="go" type="submit">분석</button>
-  </form>
   <div class="viewRow"><button type="button" id="bigBtn" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>큰글자로 보기</button></div>
   <div class="quota" id="quota" aria-live="polite"></div>
  </div>
@@ -313,6 +311,10 @@ details.more>.ctrls{margin-top:8px}
    <h1>얼마파라 - 커피파라?</h1>
    <p class="soon">편의점·일반음식점·치킨: 추후 업데이트 예정</p>
   </div>
+  <form id="f" autocomplete="off" role="search">
+   <input id="addr" type="text" enterkeyhint="search" placeholder="주소를 넣어주세요" aria-label="주소">
+   <button id="go" type="submit">분석</button>
+  </form>
   <div class="chips" id="recent"></div>
   <div id="status" role="status" aria-live="polite"></div>
  </div>
