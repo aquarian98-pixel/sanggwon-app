@@ -212,6 +212,12 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
 .adBox h2{font-size:20px;font-weight:800}
 .adBox p{margin:6px 0 0;font-size:15px;color:var(--mute)}
 .adSlot{margin:14px 0 0;min-height:180px;border:1.5px dashed var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;color:var(--mute);text-align:center;padding:12px}
+.adSlot.adImg{position:relative;padding:0;border:0;min-height:0;overflow:hidden;background:none}
+.adSlot.adImg img{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain;border-radius:12px}
+.adSlot.adImg .num{position:absolute;top:8px;right:8px;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+.adSlot.adImg .num:empty{display:none}
+.adSlot.adImg #preSub{display:none}
+
 .adSlot b{font-size:28px;color:var(--ink)}
 .adBtns{display:flex;gap:8px;margin-top:14px}
 .adBtns button{flex:1;min-height:48px;border-radius:12px;font-weight:700}
@@ -509,7 +515,7 @@ details.more>.ctrls{margin-top:8px}
  <div class="adBox">
   <h2 id="preT">광고 시청 후 분석</h2>
   <p>광고 보는 동안 분석 진행.</p>
-  <div class="adSlot" id="preSlot"><span>광고 영역</span><b class="num" id="preCount"></b><span id="preSub"></span></div>
+  <div class="adSlot adImg" id="preSlot"><img src="ad-house.jpg" alt="얼마파라 - 주소만 입력하면 주변 상권과 예상 매출 안내" width="640" height="665"><b class="num" id="preCount"></b><span id="preSub"></span></div>
   <div class="adBtns"><button type="button" id="preClose">취소</button><button type="button" id="preGo" disabled>분석 계속</button></div>
  </div>
 </div>
