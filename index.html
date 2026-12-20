@@ -48,6 +48,12 @@ button:disabled{opacity:.55;cursor:default}
 .answer .range{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:20px;font-weight:700}
 .answer .range span{font-size:15px;font-weight:500;color:var(--mute)}
 .answer .sub{margin-top:8px;font-size:15px;line-height:1.55;color:var(--mute)}
+.answer .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:8px 0 10px}
+.answer .duo>div{display:flex;flex-direction:column}
+.answer .duo .k{font-size:14px;font-weight:700;color:var(--slate)}
+.answer .duo .mid{font-size:clamp(30px,9.5vw,52px);margin:2px 0 4px;white-space:nowrap}
+.answer .duo .rg{font-size:14px;font-weight:700}.answer .duo .rg span{font-weight:500;color:var(--mute);margin-right:4px}
+.answer .adtw{font-size:14px;line-height:1.5;color:var(--mute);margin:0 0 6px}
 .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
 @media(min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
@@ -167,6 +173,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rep .ans{padding:12px 14px;border-radius:10px;background:#e3ecf0}
 .rep .ans .l{font-size:11px;font-weight:700;color:#2e6f8e}
 .rep .ans .m{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:2px 0 4px}
+.rep .ans .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rep .ans .duo .m{font-size:30px}.rep .ans .duo small{display:block;font-size:10.5px;color:#545b60}
 .rep .ans .g{font-size:13px;font-weight:700}.rep .ans .g span{font-size:11px;font-weight:500;color:#545b60;margin-right:6px}
 .rep .ans .sbx{margin-top:3px;color:#00704a}.rep .ans .u{margin-top:4px;font-size:10px;color:#545b60}
 .rep .cond{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;font-size:10.5px}
@@ -187,6 +194,34 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rep .card .r .s{font-size:8.8px;line-height:1.35;margin-top:0}
 .rep .ft{margin-top:10px;padding-top:6px;border-top:1px solid #dde3e7;font-size:8.5px;line-height:1.5;color:#545b60}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* 하루 검색 제한 · 광고 창 */
+.quota{margin:6px 0 0;font-size:13px;color:var(--mute);text-align:right}
+.quota:empty{display:none}
+.adOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}
+.adOv[hidden]{display:none}
+.adBox{width:100%;max-width:420px;background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.adBox h2{font-size:20px;font-weight:800}
+.adBox p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.adSlot{margin:14px 0 0;min-height:180px;border:1.5px dashed var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;color:var(--mute);text-align:center;padding:12px}
+.adSlot b{font-size:28px;color:var(--ink)}
+.adBtns{display:flex;gap:8px;margin-top:14px}
+.adBtns button{flex:1;min-height:48px;border-radius:12px;font-weight:700}
+#adWatch{border:0;background:var(--accent);color:#fff}
+#adClose{border:1.5px solid var(--line);background:var(--bg)}
+/* 비교하기 */
+.cmpPick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cmpPick label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);font-size:14px;cursor:pointer}
+.cmpPick input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.cmpPick label.on{border-color:var(--slate);background:var(--pale)}
+.cmpWrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.cmpT{border-collapse:collapse;width:100%;font-size:14px}
+.cmpT th,.cmpT td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
+.cmpT thead th{background:var(--panel);font-weight:700;text-align:right;white-space:normal;min-width:110px;max-width:160px;word-break:keep-all}
+.cmpT th[scope=row],.cmpT thead th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;font-weight:500;color:var(--mute);min-width:96px}
+.cmpT thead th:first-child{background:var(--panel)}
+.cmpT tr:last-child td,.cmpT tr:last-child th{border-bottom:0}
+.cmpT td.top{font-weight:800;color:var(--accent)}
+.cmpT .sm{display:block;font-size:12px;color:var(--mute);font-weight:400}
 </style>
 </head>
 <body>
@@ -196,6 +231,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
    <input id="addr" type="text" enterkeyhint="search" placeholder="주소 입력 (예: 세종대로 172)" aria-label="주소">
    <button id="go" type="submit">분석하기</button>
   </form>
+  <div class="quota" id="quota" aria-live="polite"></div>
  </div>
 </header>
 
@@ -210,9 +246,12 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
  </div>
 
  <section class="answer" aria-labelledby="bigLabel">
-  <div class="label" id="bigLabel">예상 월 매출 · <span class="iS">카페·음료점</span> 추정</div>
-  <div class="mid num" id="bigMid">—</div>
-  <div class="range"><span>예상 범위</span><b class="num" id="bigVal">—</b></div>
+  <div class="label" id="bigLabel">일 도달 가능 고객수와 예상가능 매출(월) · <span class="iS">카페·음료점</span> 추정</div>
+  <div class="duo">
+   <div><span class="k">일 도달 가능 고객수</span><div class="mid num" id="bigAdt">—</div><span class="rg"><span>범위</span><b class="num" id="adtVal">—</b></span></div>
+   <div><span class="k">예상가능 매출(월)</span><div class="mid num" id="bigMid">—</div><span class="rg"><span>범위</span><b class="num" id="bigVal">—</b></span></div>
+  </div>
+  <p class="adtw" id="adtWhy">일 도달 가능 고객수 = 예상가능 매출(월) ÷ 30.4일 ÷ 1회 결제 평균금액.</p>
   <div class="range sb"><span>대형 브랜드 참고 매출</span><b class="num" id="bigSb">—</b></div>
   <div class="sub" id="bigSub">주소 입력 시 계산. 면적·<span class="iN">카페</span> 수·상권 유형은 바로 아래에서 변경 가능.</div>
   <button type="button" class="repBtn" id="repBtn">한 장 리포트 · PDF/JPG 저장</button>
@@ -225,6 +264,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
       <label><span class="h">300m 안 <span class="iN">카페</span> 수</span><input id="c_n" type="number" inputmode="numeric" min="0" value="4"></label>
       <label><span class="h">300m 안 대형 <span class="iN">카페</span> 수</span><input id="c_br" type="number" inputmode="numeric" min="0" value="1"></label>
       <label><span class="h">예측 상권 유형</span><select id="c_type"></select></label>
+      <label><span class="h">1회 결제 평균금액 (원)</span><input id="c_at" type="number" inputmode="numeric" min="1000" step="100" value="6000"></label>
    </div>
    <div class="prev" id="prevBox">
     <h3>이전 매장 <small>선택 · 이 자리에 있던 매장의 월매출 입력. 비우면 계산 제외.</small></h3>
@@ -272,7 +312,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
     <label><span class="h">좌석 수</span><input id="m_seat" type="number" inputmode="numeric" min="0" placeholder="예: 60"></label>
    </div>
   </div>
-  <ul class="note" style="margin-top:10px;padding-left:18px"><li>경쟁점·집객시설·아파트: 카카오맵 장소 검색 결과, 거리는 직선 거리</li><li>경쟁점: 브랜드별 가까운 15곳까지 집계</li><li>집객시설: 시설 종류별 반경 3km 안에서 검색</li><li>반경 500m 직장인구: 서울시 상권분석서비스 직장인구(행정동) 2026년 2분기, 서울신용보증재단</li><li>직장인구 계산: 행정동 안에 고르게 있다고 가정</li><li>경기·인천 직장인구: 행정동 자료가 없어 시군구 값</li><li>아파트 세대수: 한국부동산원 공동주택 단지 식별정보(기본정보) 2026년 8월 31일 기준, 서울·경기·인천 아파트 20,280개 단지(2025년 사용승인분까지)</li><li>세대수 연결: 카카오맵 지번 주소와 같은 필지, 없으면 같은 동 안 단지명으로 연결, 못 찾은 단지는 표시 안 함</li><li>아파트 실거래가: 미포함</li><li>서울 교통량: 「2024 서울특별시 교통량 조사자료」(서울 열린데이터광장 OA-15064) 조사 지점 139곳</li><li>서울 지점 위치: 자료의 지번을 카카오맵으로 찾은 좌표</li><li>경기·인천 교통량: 국토교통부 교통량정보제공시스템 일반국도·지방도·국가지원지방도 조사 지점 506곳, 2025년 연평균 일교통량(양방향)</li><li>교통량 한계: 큰 도로 값이라 매장 앞 골목과 다를 수 있음</li><li>국토부 자료 한계: 시 관리 도로 제외, 수원·성남·부천 도심과 인천 시내(강화·계양 3곳 외)는 지점 거의 없음</li><li>현장 확인 배수(층·가시성·좌석 수): 가정값, 확인 필요</li></ul>
+  <ul class="note" style="margin-top:10px;padding-left:18px"><li>경쟁점·집객시설·아파트: 카카오맵 장소 검색 결과, 거리는 직선 거리</li><li>경쟁점: 반경 500m 카페 검색 결과(가까운 45곳까지)에서 브랜드별 집계</li><li>집객시설: 시설 종류별 반경 3km 안 검색 결과 첫 15곳 중 가장 가까운 곳</li><li>반경 500m 직장인구: 서울시 상권분석서비스 직장인구(행정동) 2026년 2분기, 서울신용보증재단</li><li>직장인구 계산: 행정동 안에 고르게 있다고 가정</li><li>경기·인천 직장인구: 행정동 자료가 없어 시군구 값</li><li>아파트 세대수: 한국부동산원 공동주택 단지 식별정보(기본정보) 2026년 8월 31일 기준, 서울·경기·인천 아파트 20,280개 단지(2025년 사용승인분까지)</li><li>세대수 연결: 카카오맵 지번 주소와 같은 필지, 없으면 같은 동 안 단지명으로 연결, 못 찾은 단지는 표시 안 함</li><li>아파트 실거래가: 미포함</li><li>서울 교통량: 「2024 서울특별시 교통량 조사자료」(서울 열린데이터광장 OA-15064) 조사 지점 139곳</li><li>서울 지점 위치: 자료의 지번을 카카오맵으로 찾은 좌표</li><li>경기·인천 교통량: 국토교통부 교통량정보제공시스템 일반국도·지방도·국가지원지방도 조사 지점 506곳, 2025년 연평균 일교통량(양방향)</li><li>교통량 한계: 큰 도로 값이라 매장 앞 골목과 다를 수 있음</li><li>국토부 자료 한계: 시 관리 도로 제외, 수원·성남·부천 도심과 인천 시내(강화·계양 3곳 외)는 지점 거의 없음</li><li>현장 확인 배수(층·가시성·좌석 수): 가정값, 확인 필요</li></ul>
  </section>
 
  <section id="mapSec" class="sec">
@@ -341,9 +381,23 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
    <div class="in"><div id="factorTable" class="note"></div></div>
   </details>
  </div>
+<section id="cmpSec" class="sec" aria-labelledby="cmpT">
+  <h2 id="cmpT">비교하기 <small>저장된 주소 최대 5곳, 지도 제외</small></h2>
+  <p class="note" id="cmpHelp">최근 주소 중 비교할 곳 선택. 각 주소를 마지막으로 열었을 때의 조건과 결과 기준. 카카오 추가 호출 없음.</p>
+  <div class="cmpPick" id="cmpPick"></div>
+  <div id="cmpOut"></div>
+ </section>
  <p class="note src">출처: 국가통계포털 KOSIS, 「서비스업조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업별 총괄</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_3KB9003&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시도/산업/매출액규모별 현황</a>. 「주민등록인구현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B040A3&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">행정구역(시군구)별, 성별 인구수</a>, 「사업체노동실태현황」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM75&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(8개시) 사업체수 및 종사자수</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_SAUPM78&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">시군구별(9개도) 사업체수 및 종사자수</a>. 서비스업조사 업종: 비알코올 음료점업(카페), 제과점업, 체인화 편의점. 「소비자물가조사」, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22001&vw_cd=MT_ZTITLE&conn_path=MT_ZTITLE">지출목적별 소비자물가지수(품목포함, 2020=100)</a>, 커피(외식)·빵·총지수. 지하철 승하차: 서울 열린데이터광장, 「서울시 지하철호선별 역별 승하차 인원 정보」 (2026년 11월); 인천교통공사, 「역별일별 이용인원현황」 (2026년 6월분, 2026년 6월 30일 기준 파일). 생활인구: 서울 열린데이터광장, 「[내국인] 행정동별 서울 생활인구(250m)」 (2026년 11월), 출처: 서울특별시·KT, 서울시 통신데이터. 행정동 경계: vuski/admdongkor (2026년 10월 1일 기준). 장소와 지도: 카카오 지도 API. KOSIS 수치를 바탕으로 한 추정은 참고용, 국가데이터처 공식 입장 아님.</p>
 </main>
 
+<div class="adOv" id="adOv" hidden role="dialog" aria-modal="true" aria-labelledby="adT">
+ <div class="adBox">
+  <h2 id="adT">오늘 무료 검색 모두 사용</h2>
+  <p id="adMsg">광고 시청 후 1회 추가 검색 가능. 내일 0시(한국 시간) 횟수 초기화.</p>
+  <div class="adSlot" id="adSlot"><span>광고 영역</span><b class="num" id="adCount"></b><span id="adSub">광고 보기 버튼으로 시작</span></div>
+  <div class="adBtns"><button type="button" id="adClose">닫기</button><button type="button" id="adWatch">광고 보고 1회 추가 검색</button></div>
+ </div>
+</div>
 <div class="repOv" id="repOv" hidden role="dialog" aria-modal="true" aria-labelledby="repT">
  <div class="repBar"><b id="repT">한 장 리포트 · A4</b><button type="button" id="repPdf">PDF 저장</button><button type="button" id="repJpg">JPG 저장</button><button type="button" id="repClose">닫기</button><p id="repMsg" role="status" aria-live="polite"></p></div>
  <div class="repScroll" id="repScroll"><div class="repFit" id="repFit"><div class="rep" id="rep"></div></div></div>
@@ -423,6 +477,20 @@ const won=m=>{ // 만원 -> 표기
  return Math.round(m).toLocaleString("ko-KR")+"만";};
 const pick=(tbl,v)=>tbl.find(r=>v<=r[0]);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ── 하루 검색 제한 설정 ──
+   DAILY_LIMIT: 0 = 무제한(현재). 출시 뒤 제한 시작할 때 10 등으로 변경.
+   config.js에서 window.SK_DAILY_LIMIT = 10; 처럼 넣어도 같은 효과(그 값이 우선).
+   AD_SECONDS: 실제 광고 붙이기 전 임시 광고 창의 대기 시간(초).
+   새 주소 검색(카카오 호출)만 횟수 차감. 최근 주소 버튼으로 저장된 결과 다시 열기는 무료.
+   광고 연결: window.SK_AD = { showRewarded: async (slotEl) => true/false } 를 정의하면
+   임시 카운트다운 대신 그 함수 사용(보상형 광고 끝까지 시청 시 true). */
+const DAILY_LIMIT=0,AD_SECONDS=15;
+const quotaLimit=()=>{const v=Number(window.SK_DAILY_LIMIT);return Number.isFinite(v)&&window.SK_DAILY_LIMIT!=null?Math.max(0,Math.floor(v)):DAILY_LIMIT;};
+const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+function quotaGet(){const q=store.get("sk2_quota");const d=kstDay();return q&&q.d===d?q:{d,n:0,b:0};}
+function quotaLeft(){const L=quotaLimit();if(!L)return Infinity;const q=quotaGet();return Math.max(0,L+q.b-q.n);}
+function quotaUse(){if(!quotaLimit())return;const q=quotaGet();q.n++;store.set("sk2_quota",q);quotaShow();}
+function quotaShow(){const el=document.getElementById("quota");if(!el)return;const L=quotaLimit();el.textContent=L?`오늘 남은 검색 ${quotaLeft()}회 (하루 ${L}회 무료)`:"";}
 
 // 업종: 카페(기본) / 제과·베이커리 / 편의점. 매출·분포는 KOSIS 서비스업조사 2024, 물가는 소비자물가조사(DT_1J22001). 경쟁 배수 구간은 가정값.
 const IND={
@@ -553,6 +621,7 @@ function pctl(si,annualM){ // 해당 시도 매출규모 분포에서 하위 몇
 const VIS_MUL={"좋음":1.05,"보통":1,"나쁨":0.9};
 // 대형 브랜드 참고 배수: 일반 카페(업종 평균) 예상 매출의 2배. 근거 자료 없는 단순 참고값.
 const SB_MUL=2;
+const ADT_DAYS=30.4,ADT_AT=6000; // 일 도달 가능 고객수 = 월매출 ÷ 30.4일 ÷ 1회 결제 평균금액(기본 6,000원은 근거 없는 가정값)
 function calc(){
  const si=+$("c_sido").value,s=SIDO[si];
  const avgM=s[3]/s[2]/12*100; // 만원/월
@@ -605,22 +674,26 @@ function calc(){
  const lo=v*LOW,hi=v*HIGH;
  $("bigVal").textContent=`${won(lo)}~${won(hi)}원`;
  $("bigMid").textContent=`${won(v)}원`;
+ {const at=Math.max(1000,parseFloat($("c_at").value)||ADT_AT),ad=x=>Math.round(x*10000/ADT_DAYS/at);
+  $("bigAdt").textContent=`${ad(v).toLocaleString("ko-KR")}명`;$("adtVal").textContent=`${ad(lo).toLocaleString("ko-KR")}~${ad(hi).toLocaleString("ko-KR")}명`;
+  $("adtWhy").textContent=`일 도달 가능 고객수 = 예상가능 매출(월) ÷ ${ADT_DAYS}일 ÷ 1회 결제 ${Math.round(at).toLocaleString("ko-KR")}원${Math.round(at)===ADT_AT?" (가정값, 근거 자료 없음. 조건 바꾸기에서 변경 가능)":" (직접 입력)"}. 결제 1건 = 고객 1명으로 계산.`;}
  $("bigSb").textContent=IN.k==="cafe"?`${won(v*SB_MUL)}원 (업종 평균 ×${SB_MUL}, 참고용)`:"카페만 계산";
+ cmpSave(v,lo,hi);
  const p=pctl(si,v*12/100/(custom>0?1:cpiMul(si))); // 분포는 2024년 값이라 물가 반영분을 빼고 비교
  $("bigSub").textContent=`연 ${won(v*12)}원. ${s[0]} ${IN.stat} 중 매출 상위 약 ${Math.max(1,Math.round(100-p))}% 수준. 범위는 중심값의 ${Math.round(LOW*100)}~${Math.round(HIGH*100)}%.`;
  renderSido(si);
- store.set("sk_ctrl",{rd:$("c_ride").value,si,st,n,br,py,ty:ty[0],c:$("c_base").value,g:$("c_sgg").value,fl:$("c_flow").value});
+ store.set("sk_ctrl",{rd:$("c_ride").value,si,st,n,br,py,ty:ty[0],c:$("c_base").value,g:$("c_sgg").value,fl:$("c_flow").value,at:$("c_at").value});
  renderFlow();
 }
 function renderSido(on){
  const vals=SIDO.map((s,i)=>s[3]/s[2]/12*100*cpiMul(i)),mx=Math.max(...vals);
  $("sidoRows").innerHTML=SIDO.map((s,i)=>`<div class="row${i===on?" on":""}"><span>${esc(s[1])}</span><div class="b"><i style="width:${(vals[i]/mx*100).toFixed(1)}%"></i></div><span class="v num">${won(vals[i])}</span></div>`).join("");
 }
-["c_ride","c_st","c_n","c_br","c_type","c_py","c_base","c_sgg","c_flow"].forEach(id=>$(id).addEventListener("input",calc));
+["c_ride","c_st","c_n","c_br","c_type","c_py","c_base","c_sgg","c_flow","c_at"].forEach(id=>$(id).addEventListener("input",calc));
 ["c_pind","c_pyr","c_psale"].forEach(id=>$(id).addEventListener("input",()=>{prevAddr=$("addr").value.trim();prevCleared=false;calc();}));
 $("c_sido").addEventListener("input",()=>{fillSgg(+$("c_sido").value);calc();});
 const saved=store.get("sk_ctrl");
-if(saved){$("c_sido").value=saved.si;$("c_st").value=saved.st;$("c_n").value=saved.n;$("c_br").value=saved.br;$("c_py").value=saved.py;$("c_type").value=saved.ty;$("c_base").value=saved.c||"";$("c_flow").value=saved.fl||"";$("c_ride").value=saved.rd||"";}
+if(saved){$("c_sido").value=saved.si;$("c_st").value=saved.st;$("c_n").value=saved.n;$("c_br").value=saved.br;$("c_py").value=saved.py;$("c_type").value=saved.ty;$("c_base").value=saved.c||"";$("c_flow").value=saved.fl||"";$("c_ride").value=saved.rd||"";if(saved.at)$("c_at").value=saved.at;}
 $("c_base").value="";$("c_flow").value="";
 fillSgg(+$("c_sido").value,saved&&saved.g);
 calc();
@@ -658,12 +731,14 @@ async function keywordShops(k,qs,c,radius,re){const svc=k.maps.services,OK=svc.S
 let lastData=null;
 async function run(addr){
  addr=addr.trim();if(!addr)return;
+ if(quotaLeft()<=0){adOpen(addr);return;}
  if(prevAddr!==null&&prevAddr!==addr&&($("c_pind").value||$("c_psale").value)){$("c_pind").value="";$("c_psale").value="";prevAddr=null;prevCleared=true;calc();}
  $("go").disabled=true;lastEx=null;setStatus("카카오 지도 불러오는 중…");
  try{
   const k=await loadSdk();
   setStatus("주소 찾는 중…");
   const c=await geocode(k,addr);if(!c)throw{code:"not_found"};
+  quotaUse();
   setStatus(`주변 ${IN.noun}·역을 찾는 중…`);
   const shopsP=IN.k==="cvs"?category(k,"CS2",c,500,3):IN.k==="bakery"?keywordShops(k,["베이커리","빵집","제과점","파리바게뜨","뚜레쥬르"],c,500,IN.re):category(k,"CE7",c,500,3);
   const [cafes,stations]=await Promise.all([shopsP,category(k,"SW8",c,1500,1)]);
@@ -683,7 +758,7 @@ async function run(addr){
   lastDong=null;if(isSeoul(si)){setStatus("행정동 생활인구 찾는 중…");lastDong=await findDong(c.lat,c.lng);}
   const data={ind:IN.k,addr,at:Date.now(),si,g,ty:$("c_type").value,c,stations:st,cafes,bus,dong:lastDong};
   lastData=data;render(data);calc();loadMan();loadEx(data);
-  const rec=(store.get("sk2_recent")||[]).filter(x=>x.addr!==addr);rec.unshift(data);store.set("sk2_recent",rec.slice(0,8));renderRecent();
+  const rec=(store.get("sk2_recent")||[]).filter(x=>x.addr!==addr);cmpAddr=addr;rec.unshift(data);store.set("sk2_recent",rec.slice(0,20));renderRecent();
   setStatus(`${addr} ${IN.noun} 분석 완료. 역 ${st.length}곳, 반경 500m ${IN.noun} ${cafes.length}곳 확인.${lastDong?` 행정동 ${lastDong.n}.`:""}${tyMsg}`);
  }catch(e){setStatus(ERR[e&&e.code]||"카카오 지도 호출 중 문제 발생. 잠시 후 재시도 필요. 아래 조건 직접 입력 시 계산 가능.");}
  $("go").disabled=false;
@@ -697,13 +772,14 @@ const fmtP=v=>v>=10000?(v/10000).toFixed(1)+"만 명":v.toLocaleString("ko-KR")+
 // 키워드 검색 한 페이지(최대 15곳), 주소에서 가까운 순
 async function kwNear(k,q,c,radius){const svc=k.maps.services,OK=svc.Status.OK,ps=new svc.Places();
  return new Promise(done=>ps.keywordSearch(q,(data,st,pg)=>{if(st===OK)done({ok:true,more:!!(pg&&pg.hasNextPage),list:data.map(d=>({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,jb:d.address_name||"",cat:d.category_name||"",lat:+d.y,lng:+d.x,line:d.distance!==""&&d.distance!=null?+d.distance:Math.round(hav(c.lat,c.lng,+d.y,+d.x))}))});else done({ok:st===svc.Status.ZERO_RESULT,more:false,list:[]});},{location:new k.maps.LatLng(c.lat,c.lng),radius,sort:svc.SortBy.DISTANCE}));}
-async function exBrands(k,c){
- const res=await Promise.all(EX_BRANDS.map(b=>kwNear(k,b[0],c,2000).catch(()=>null)));
- if(res.every(r=>!r||!r.ok))return null;
- return EX_BRANDS.map((b,i)=>{const r=res[i],key=b[0].replace(/\s/g,"");if(!r||!r.ok)return{b:b[1],ok:false,n300:0,cap:false,near:null};
-  const ps=r.list.filter(p=>p.name.replace(/\s/g,"").startsWith(key)||p.cat.split(">").pop().trim().replace(/\s/g,"")===key).sort((x,y)=>x.line-y.line);
-  const n300=ps.filter(p=>p.line<=300).length,all15=r.list.length>=15&&r.list.every(p=>p.line<=300);
-  return{b:b[1],ok:true,n300,cap:all15&&r.more,near:ps[0]?{n:ps[0].name,id:ps[0].id,d:ps[0].line}:null};});}
+// 브랜드별 경쟁점: 이미 받은 반경 500m 카페 목록(가까운 45곳까지)에서 골라냄, 추가 카카오 호출 없음
+function exBrands(cafes){
+ if(!Array.isArray(cafes))return null;
+ const capped=cafes.length>=45,lastD=cafes.length?Math.max(...cafes.map(p=>p.line)):0;
+ return EX_BRANDS.map(b=>{const key=b[0].replace(/\s/g,"");
+  const ps=cafes.filter(p=>p.name.replace(/\s/g,"").startsWith(key)||(p.cat||"").split(">").pop().trim().replace(/\s/g,"")===key).sort((x,y)=>x.line-y.line);
+  const n300=ps.filter(p=>p.line<=300).length;
+  return{b:b[1],ok:true,n300,cap:capped&&lastD<=300,near:ps[0]?{n:ps[0].name,id:ps[0].id,d:ps[0].line}:null,lim:capped?lastD:500};});}
 async function exWork(lat,lng){const D=await loadDong();if(!D||!Array.isArray(D.d))return null;
  const R=500,st=50,ky=110540,kx=111320*Math.cos(lat*Math.PI/180);let sum=0,cells=0,miss=0,home=null;const per=new Map();
  const at=(x,y)=>{for(const d of D.d){const b=d.b;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;let c=false;for(const r of d.r)if(inRing(r,x,y))c=!c;if(c)return d;}return null;};
@@ -737,9 +813,9 @@ async function exApt(k,c){const r=await kwNear(k,"아파트",c,1000);if(!r.ok)re
  const IDX=await loadAptIdx().catch(()=>null);let hhOk=!!IDX;
  if(IDX)await Promise.all(list.map(p=>aptMatch(IDX,loadAptF,p.jb,p.n).then(m=>{p.m=m;}).catch(()=>{p.m=null;})));
  return{list,cap:r.more&&list.length>=15,hhOk};}
-// 정확도 순 검색 3페이지(최대 45곳)를 받아 가까운 순으로 정렬 (가까운 순 검색은 백화점 안 매장 같은 곳이 먼저 나와서)
+// 정확도 순 검색 첫 페이지(최대 15곳)를 받아 가까운 순으로 정렬, 카카오 호출 절약 (가까운 순 검색은 백화점 안 매장 같은 곳이 먼저 나와서)
 async function kwAcc(k,q,c,radius){const svc=k.maps.services,OK=svc.Status.OK,ps=new svc.Places(),out=[];
- return new Promise(done=>{let n=0;ps.keywordSearch(q,(data,st,pg)=>{if(st===OK){for(const d of data)out.push({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name||"",lat:+d.y,lng:+d.x,line:d.distance!==""&&d.distance!=null?+d.distance:Math.round(hav(c.lat,c.lng,+d.y,+d.x))});n++;if(pg&&pg.hasNextPage&&n<3)return pg.nextPage();done({ok:true,list:out});}else done({ok:st===svc.Status.ZERO_RESULT||out.length>0,list:out});},{location:new k.maps.LatLng(c.lat,c.lng),radius});});}
+ return new Promise(done=>{let n=0;ps.keywordSearch(q,(data,st,pg)=>{if(st===OK){for(const d of data)out.push({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name||"",lat:+d.y,lng:+d.x,line:d.distance!==""&&d.distance!=null?+d.distance:Math.round(hav(c.lat,c.lng,+d.y,+d.x))});n++;if(pg&&pg.hasNextPage&&n<1)return pg.nextPage();done({ok:true,list:out});}else done({ok:st===svc.Status.ZERO_RESULT||out.length>0,list:out});},{location:new k.maps.LatLng(c.lat,c.lng),radius});});}
 async function exAtt(k,c){const res=await Promise.all(ATT.map(a=>kwAcc(k,a[1],c,3000).catch(()=>null)));
  if(res.every(r=>!r||!r.ok))return null;
  return ATT.map((a,i)=>{const r=res[i];if(!r||!r.ok)return{a:a[0],near:null,ok:false};const p=r.list.filter(p=>a[2].test(p.cat)).sort((x,y)=>x.line-y.line)[0];return{a:a[0],ok:true,near:p?{n:p.name,id:p.id,d:p.line}:null};});}
@@ -754,8 +830,8 @@ function renderEx(ex,si,note){const el=$("exCards");
  const B=ex.brands;
  if(B===undefined)out.push(wait("브랜드별 경쟁점"));else if(!B)out.push(fail("브랜드별 경쟁점"));
  else{const tot=B.reduce((s,b)=>s+b.n300,0),sb=B.find(b=>b.b==="스타벅스");
-  out.push(card("브랜드별 경쟁점","직선 300m",`${tot}곳${B.some(b=>b.cap)?" 이상":""}`,`스타벅스 ${sb?sb.n300:0}곳 포함. 브랜드별 가까운 15곳까지 집계.`,
-   B.map(b=>R(b.b,b.ok?`${b.n300}곳${b.cap?" 이상":""}`:"못 찾음",b.near?`가장 가까운 곳 ${b.near.n} · 직선 ${fmtD(b.near.d)}`:(b.ok?"주변에서 못 찾음":"")))));}
+  out.push(card("브랜드별 경쟁점","직선 300m",`${tot}곳${B.some(b=>b.cap)?" 이상":""}`,`스타벅스 ${sb?sb.n300:0}곳 포함. 반경 500m 카페 검색 결과(가까운 45곳까지)에서 집계.`,
+   B.map(b=>R(b.b,b.ok?`${b.n300}곳${b.cap?" 이상":""}`:"못 찾음",b.near?`가장 가까운 곳 ${b.near.n} · 직선 ${fmtD(b.near.d)}`:(b.ok?`${fmtD(b.lim)} 안 없음`:"")))));}
  // 2 직장인구
  const W=ex.work,sh=SIDO[si]?SIDO[si][1]:"",g=$("c_sgg").value,pv=g&&POP[sh]?POP[sh][g]:null;
  const sggRow=pv&&pv[1]?R(`${g} 전체 직장인구`,fmtP(pv[1]),"2024년 종사자 수, 시군구 단위"):"";
@@ -813,7 +889,7 @@ async function loadEx(d){const tok=++exTok,ex={};lastEx=ex;renderEx(ex,d.si);
  const c=d.c;
  await Promise.all([
   (async()=>{ex.work=c&&isSeoul(d.si)?await exWork(c.lat,c.lng).catch(()=>null):{none:true};upd();if(tok===exTok)calc();})(),
-  (async()=>{ex.brands=k&&c?await exBrands(k,c).catch(()=>null):null;upd();})(),
+  (async()=>{ex.brands=exBrands(d.cafes);upd();})(),
   (async()=>{ex.att=k&&c?await exAtt(k,c).catch(()=>null):null;upd();})(),
   (async()=>{ex.apt=k&&c?await exApt(k,c).catch(()=>null):null;upd();if(tok===exTok)calc();})(),
   (async()=>{ex.trf=c?await exTraffic(c.lat,c.lng).catch(()=>null):null;upd();})()]);
@@ -852,9 +928,58 @@ function render(d){
  const smax=Math.max(500,...d.stations.map(p=>p.line));
  $("sta").innerHTML=d.stations.length?d.stations.map(p=>li(p,smax)).join(""):`<li class="note">1.5km 안 지하철역 없음.</li>`;
 }
-function renderRecent(){const r=store.get("sk2_recent")||[];$("recent").innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.addr)}</button>`).join("");}
-$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;lastEx=null;if((d.ind||"cafe")!=="cafe"){$("addr").value=d.addr;run(d.addr);return;}lastData=d;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=null;lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);loadMan();if(d.ex){exTok++;lastEx=d.ex;renderEx(d.ex,d.si);calc();}else loadEx(d);const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
+function renderRecent(){const r=store.get("sk2_recent")||[];$("recent").innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.addr)}</button>`).join("");renderCmp();}
+
+// ---- 비교하기: 저장된 주소별 마지막 계산 결과로 최대 5곳 비교 (지도 없음, 카카오 호출 없음) ----
+var cmpAddr=null,CMP_MAX=5;
+var selTxt=id=>{const e=$(id);return e&&e.selectedOptions&&e.selectedOptions[0]?e.selectedOptions[0].text:"";};
+function cmpSave(v,lo,hi){if(!cmpAddr||!(v>0))return;const at=Math.max(1000,parseFloat($("c_at")&&$("c_at").value)||ADT_AT),ad=x=>Math.round(x*10000/ADT_DAYS/at);
+ const all=store.get("sk_cmp")||{};
+ all[cmpAddr]={t:Date.now(),v,lo,hi,a:ad(v),alo:ad(lo),ahi:ad(hi),at:Math.round(at),py:$("c_py").value,ty:selTxt("c_type"),n:$("c_n").value,br:$("c_br").value,st:$("c_st").value,rd:$("c_ride").value,sd:selTxt("c_sido"),sg:$("c_sgg").value,ind:IN.k};
+ const keep=new Set((store.get("sk2_recent")||[]).map(x=>x.addr));keep.add(cmpAddr);for(const k in all)if(!keep.has(k))delete all[k];
+ store.set("sk_cmp",all);renderCmp();}
+function renderCmp(){const pick=$("cmpPick"),out=$("cmpOut");if(!pick||!out)return;
+ const rec=(store.get("sk2_recent")||[]).map(x=>x.addr),snap=store.get("sk_cmp")||{};
+ let sel=(store.get("sk_cmp_sel")||[]).filter(a=>rec.includes(a)).slice(0,CMP_MAX);
+ if(!rec.length){pick.innerHTML="";out.innerHTML='<p class="note">저장된 주소 없음. 주소 분석 후 여기서 비교 가능.</p>';return;}
+ pick.innerHTML=rec.map((a,i)=>{const on=sel.includes(a),dis=!on&&sel.length>=CMP_MAX;return`<label class="${on?"on":""}"><input type="checkbox" data-i="${i}" ${on?"checked":""} ${dis?"disabled":""}>${esc(a)}</label>`;}).join("");
+ if(sel.length<2){out.innerHTML=`<p class="note">${sel.length?"1곳 선택됨. 1곳 더 선택 시 비교표 표시.":"2곳 이상 선택 시 비교표 표시."}</p>`;return;}
+ const S=sel.map(a=>snap[a]||null);
+ const best=k=>{const xs=S.map(x=>x&&x[k]>0?x[k]:-1);const m=Math.max(...xs);return xs.map(x=>x>0&&x===m&&S.filter(Boolean).length>1);};
+ const bA=best("a"),bV=best("v");
+ const fmtN=x=>x==null||x===""?"—":Number(x).toLocaleString("ko-KR");
+ const rows=[
+  ["일 도달 가능 고객수",(x,i)=>x?[`${fmtN(x.a)}명`,`${fmtN(x.alo)}~${fmtN(x.ahi)}명`,bA[i]]:null],
+  ["예상가능 매출(월)",(x,i)=>x?[`${won(x.v)}원`,`${won(x.lo)}~${won(x.hi)}원`,bV[i]]:null],
+  ["대형 브랜드 참고",x=>x?[x.ind==="cafe"?`${won(x.v*SB_MUL)}원`:"—",x.ind==="cafe"?`업종 평균 ×${SB_MUL}`:""]:null],
+  ["매장 면적",x=>x?[x.py?`${x.py}평`:"—"]:null],
+  ["상권 유형",x=>x?[x.ty||"—"]:null],
+  ["300m 안 카페",x=>x?[`${fmtN(x.n)}곳`,`대형 ${fmtN(x.br)}곳`]:null],
+  ["가까운 역",x=>x?[x.st!==""?`${fmtN(x.st)}m`:"—"]:null],
+  ["역 하루 승하차",x=>x?[x.rd!==""?`${fmtN(x.rd)}명`:"미반영"]:null],
+  ["1회 결제금액",x=>x?[`${fmtN(x.at)}원`]:null],
+  ["지역",x=>x?[x.sd||"—",x.sg||""]:null],
+  ["계산 시각",x=>x?[new Date(x.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})]:null]];
+ const head=`<tr><th scope="col">항목</th>${sel.map(a=>`<th scope="col">${esc(a)}</th>`).join("")}</tr>`;
+ const body=rows.map(([nm,f])=>`<tr><th scope="row">${nm}</th>${S.map((x,i)=>{const r=f(x,i);if(!r)return'<td><span class="sm">최근 주소 버튼으로 한 번 열면 표시</span></td>';return`<td class="num${r[2]?" top":""}">${esc(r[0])}${r[1]?`<span class="sm">${esc(r[1])}</span>`:""}</td>`;}).join("")}</tr>`).join("");
+ out.innerHTML=`<div class="cmpWrap"><table class="cmpT"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="note">빨간 글씨: 선택한 곳 중 가장 높은 값. 보정 배수는 가정값이라 순위 참고용.</p>`;}
+document.addEventListener("change",e=>{const c=e.target;if(!c.closest||!c.closest("#cmpPick"))return;const rec=(store.get("sk2_recent")||[]).map(x=>x.addr);const a=rec[+c.dataset.i];if(!a)return;
+ let sel=(store.get("sk_cmp_sel")||[]).filter(x=>rec.includes(x));if(c.checked){if(!sel.includes(a)&&sel.length<CMP_MAX)sel.push(a);}else sel=sel.filter(x=>x!==a);store.set("sk_cmp_sel",sel);renderCmp();});
+$("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;cmpAddr=d.addr;lastEx=null;if((d.ind||"cafe")!=="cafe"){$("addr").value=d.addr;run(d.addr);return;}lastData=d;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=null;lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);loadMan();if(d.ex){exTok++;lastEx=d.ex;renderEx(d.ex,d.si);calc();}else loadEx(d);const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
 $("f").addEventListener("submit",e=>{e.preventDefault();run($("addr").value);});
+/* 광고 창: 제한 도달 시 표시, 광고 끝나면 1회 추가 후 바로 검색 */
+let adPending=null,adBusy=false;
+function adOpen(addr){adPending=addr;adBusy=false;$("adCount").textContent="";$("adSub").textContent="광고 보기 버튼으로 시작";$("adWatch").disabled=false;$("adWatch").textContent="광고 보고 1회 추가 검색";$("adOv").hidden=false;$("adWatch").focus();}
+function adCloseFn(){if(adBusy)return;$("adOv").hidden=true;adPending=null;}
+function adPlaceholder(slot){return new Promise(done=>{let t=AD_SECONDS;$("adSub").textContent="광고 재생 중 (임시 화면)";$("adCount").textContent=t;const iv=setInterval(()=>{t--;$("adCount").textContent=t>0?t:"";if(t<=0){clearInterval(iv);done(true);}},1000);});}
+async function adWatch(){if(adBusy)return;adBusy=true;$("adWatch").disabled=true;$("adWatch").textContent="광고 시청 중…";let ok=false;
+ try{const fn=window.SK_AD&&typeof window.SK_AD.showRewarded==="function"?window.SK_AD.showRewarded:adPlaceholder;ok=!!(await fn($("adSlot")));}catch(e){ok=false;}
+ adBusy=false;
+ if(ok){const q=quotaGet();q.b++;store.set("sk2_quota",q);quotaShow();const a=adPending;$("adOv").hidden=true;adPending=null;if(a)run(a);}
+ else{$("adSub").textContent="광고 끝까지 시청 필요. 다시 시도 가능";$("adCount").textContent="";$("adWatch").disabled=false;$("adWatch").textContent="광고 보고 1회 추가 검색";}}
+$("adWatch").addEventListener("click",adWatch);$("adClose").addEventListener("click",adCloseFn);
+$("adOv").addEventListener("keydown",e=>{if(e.key==="Escape")adCloseFn();});
+quotaShow();
 function setInd(k,rerun){IN=IND[k]||IND.cafe;store.set("sk_ind",IN.k);
  SIDO.forEach((s,i)=>{const t=IN.tot[i];s[2]=t[0];s[3]=t[1];s[4]=t[2];s[5]=t[3];s[6]=IN.bins[i];CPI24[i]=IN.cpi24[i];CPINOW[i]=IN.cpiNow[i];});
  F.n=IN.n;F.br=IN.br;BRANDS.length=0;BRANDS.push(...IN.brands);
@@ -899,9 +1024,9 @@ function mapClone(){const d=lastData;if(!d||!d.c)return "";const W=340,H=300,cx=
 function trimCards(html,max){const box=document.createElement("div");box.innerHTML=html;
  box.querySelectorAll(".card").forEach(c=>{const rs=[...c.querySelectorAll(":scope>.r")];if(rs.length>max){rs.slice(max).forEach(r=>r.remove());const d=document.createElement("div");d.className="r";d.innerHTML=`<span class="k">외 ${rs.length-max}개 항목은 화면에서 확인</span><span class="v"></span>`;c.appendChild(d);}});
  box.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));return box.innerHTML;}
-const selTxt=id=>{const e=$(id);return e&&e.selectedIndex>=0&&e.value?e.options[e.selectedIndex].text:"";};
+var selTxt=id=>{const e=$(id);return e&&e.selectedIndex>=0&&e.value?e.options[e.selectedIndex].text:"";};
 function buildRep(){const d=lastData,[y,mo,dd]=today();
- const cond=[["매장 면적",($("c_py").value||"—")+"평"],["300m 안 "+IN.noun,($("c_n").value||"0")+"곳"],["300m 안 대형 "+IN.noun,($("c_br").value||"0")+"곳"],["예측 상권 유형",selTxt("c_type")||"—"]];
+ const cond=[["매장 면적",($("c_py").value||"—")+"평"],["300m 안 "+IN.noun,($("c_n").value||"0")+"곳"],["300m 안 대형 "+IN.noun,($("c_br").value||"0")+"곳"],["예측 상권 유형",selTxt("c_type")||"—"],["1회 결제 평균금액",(+$("c_at").value||ADT_AT).toLocaleString("ko-KR")+"원"]];
  const st=$("c_st").value;if(st)cond.push(["가장 가까운 역","직선 "+(+st).toLocaleString("ko-KR")+"m"]);
  const fl=$("m_fl").value,vis=$("m_vis").value,seat=$("m_seat").value;
  cond.push(["층",fl||"입력 안 함"],["가시성",vis||"입력 안 함"],["좌석 수",seat?seat+"석":"입력 안 함"]);
@@ -909,7 +1034,7 @@ function buildRep(){const d=lastData,[y,mo,dd]=today();
  const mp=mapClone();
  const kp=trimCards($("kpis").innerHTML,4),ex=trimCards($("exCards").innerHTML,6);
  $("rep").innerHTML=`<div class="rh"><div><h1>${esc(IN.noun)} 상권 리포트</h1><p>${esc(d.addr)}</p></div><span>${y}.${mo}.${dd} 작성<br>상권조사 매출예측</span></div>
- <div class="top"><div><div class="ans"><div class="l">예상 월 매출 · ${esc(IN.stat)} 추정</div><div class="m num">${esc($("bigMid").textContent)}</div><div class="g"><span>예상 범위</span>${esc($("bigVal").textContent)}</div><div class="g sbx"><span>대형 브랜드 참고 매출</span>${esc($("bigSb").textContent)}</div><div class="u">${esc($("bigSub").textContent)}</div></div>
+ <div class="top"><div><div class="ans"><div class="l">일 도달 가능 고객수와 예상가능 매출(월) · ${esc(IN.stat)} 추정</div><div class="duo"><div><small>일 도달 가능 고객수</small><div class="m num">${esc($("bigAdt").textContent)}</div><div class="g"><span>범위</span>${esc($("adtVal").textContent)}</div></div><div><small>예상가능 매출(월)</small><div class="m num">${esc($("bigMid").textContent)}</div><div class="g"><span>범위</span>${esc($("bigVal").textContent)}</div></div></div><div class="u">${esc($("adtWhy").textContent)}</div><div class="g sbx"><span>대형 브랜드 참고 매출</span>${esc($("bigSb").textContent)}</div><div class="u">${esc($("bigSub").textContent)}</div></div>
  <ul class="cond">${cond.map(c=>`<li><span>${esc(c[0])}</span><b>${esc(c[1])}</b></li>`).join("")}</ul></div>
  <div class="mp">${mp?`<div class="mpw">${mp}</div>`:'<p style="padding:20px 8px">지도 없음</p>'}${mp?`<p>${esc($("mapCap").textContent)} · <span class="osmc" hidden>바탕 지도 © OpenStreetMap contributors · </span>빨간 점: 입력 주소, 초록 네모: 지하철역, 검은 점: 대형 브랜드, 테 두른 점: 그 밖의 카페</p>`:""}</div></div>
  <h2>상권 지표 <small>배수는 예상 매출 계산에 쓰인 값</small></h2><div class="cards">${kp}</div>
