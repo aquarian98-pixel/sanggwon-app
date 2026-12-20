@@ -220,9 +220,9 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cmpT th[scope=row],.cmpT thead th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;font-weight:500;color:var(--mute);min-width:96px}
 .cmpT thead th:first-child{background:var(--panel)}
 .cmpT tr:last-child td,.cmpT tr:last-child th{border-bottom:0}
-.cmpT td.top{font-weight:800;color:var(--accent)}
+.cmpT td.best{font-weight:800;color:var(--accent)}
 .cmpT .sm{display:block;font-size:12px;color:var(--mute);font-weight:400}
-.rep table.ct{border-collapse:collapse;width:100%;margin-top:12px;font-size:11.5px;table-layout:fixed}.rep table.ct th,.rep table.ct td{padding:7px 8px;border-bottom:1px solid #dde3e7;text-align:right;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}.rep table.ct thead th{background:#f3f6f8;font-weight:700}.rep table.ct th[scope=row],.rep table.ct thead th:first-child{text-align:left;color:#545b60;font-weight:500;width:118px}.rep table.ct td.top{font-weight:800;color:#c8102e}.rep table.ct .sm{display:block;font-size:10px;color:#545b60;font-weight:400}.rep .cnote{margin-top:8px;font-size:10px;color:#545b60}
+.rep table.ct{border-collapse:collapse;width:100%;margin-top:12px;font-size:11.5px;table-layout:fixed}.rep table.ct th,.rep table.ct td{padding:7px 8px;border-bottom:1px solid #dde3e7;text-align:right;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}.rep table.ct thead th{background:#f3f6f8;font-weight:700}.rep table.ct th[scope=row],.rep table.ct thead th:first-child{text-align:left;color:#545b60;font-weight:500;width:118px}.rep table.ct td.best{font-weight:800;color:#c8102e}.rep table.ct .sm{display:block;font-size:10px;color:#545b60;font-weight:400}.rep .cnote{margin-top:8px;font-size:10px;color:#545b60}
 /* 큰글자로 보기 */
 .viewRow{display:flex;justify-content:flex-end;margin-top:8px}
 #bigBtn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px;font-weight:700}
@@ -277,7 +277,7 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
   <section class="change" id="chg" aria-labelledby="chgT">
    <h2 id="chgT">조건 바꾸기 <small><span class="iN">카페</span> 수와 상권 유형은 주소로 자동 입력. 변경 시 바로 재계산.</small></h2>
    <div class="ctrls">
-      <label><span class="h">매장 면적 (평)</span><input id="c_py" type="number" inputmode="numeric" min="3" value="25"></label>
+      <label><span class="h">매장 면적 (평)</span><input id="c_py" type="number" inputmode="numeric" min="3" value="10"></label>
       <label><span class="h">브랜드 구분</span><select id="c_brand"><option value="">일반 카페</option><option value="big">대형 브랜드</option></select></label>
       <label><span class="h">카페 종류</span><select id="c_kind"><option value="">카페</option><option value="bk">베이커리 카페</option></select></label>
       <label><span class="h">매장 형태</span><select id="c_form"><option value="">일반</option><option value="tg">포장전용</option></select></label>
@@ -414,7 +414,8 @@ section.change .ctrls{grid-template-columns:repeat(2,minmax(0,1fr))}
   <div class="ctrls">
    <label><span class="h">일반 카페 기준 고객수 (명/일)</span><input id="k_qg" type="number" inputmode="numeric" min="1" step="10"></label>
    <label><span class="h">대형 브랜드 기준 고객수 (명/일)</span><input id="k_q0" type="number" inputmode="numeric" min="1" step="10"></label>
-   <label><span class="h">기준 면적 (평)</span><input id="k_p0" type="number" inputmode="numeric" min="5" step="1"></label>
+   <label><span class="h">일반 카페 기준 면적 (평)</span><input id="k_pg" type="number" inputmode="numeric" min="5" step="1"></label>
+   <label><span class="h">대형 브랜드 기준 면적 (평)</span><input id="k_p0" type="number" inputmode="numeric" min="5" step="1"></label>
    <label><span class="h">면적 지수</span><input id="k_e" type="number" inputmode="decimal" min="0" max="1" step="0.01"></label>
    <label><span class="h">역 승하차 기준 (500m, 명/일)</span><input id="k_rt" type="number" inputmode="numeric" min="0" step="1000"></label>
    <label><span class="h">역 승하차 기준 이상 배수</span><input id="k_rm" type="number" inputmode="decimal" min="0.5" max="3" step="0.05"></label>
@@ -695,10 +696,10 @@ function pctl(si,annualM){ // 해당 시도 매출규모 분포에서 하위 몇
 const VIS_MUL={"좋음":1.05,"보통":1,"나쁨":0.9};
 // 대형 브랜드 참고 배수: 일반 카페(업종 평균) 예상 매출의 2배. 근거 자료 없는 단순 참고값.
 const SB_MUL=2;
-const COEF0={qg:140,q0:320,p0:75,e:0.30,rt:80000,rm:1.10,rt2:150000,rm2:1.30,wt:6000,wm:1.10,gd1:2000,rg:0.95,gd2:1000,rg2:0.85,rg3:0.72,ri:0.85,ri2:0.72,tg:30,ag:0.88,at2:1.0,dr:1.32,dm:1.05};
+const COEF0={qg:140,q0:320,pg:20,p0:75,e:0.30,rt:80000,rm:1.10,rt2:150000,rm2:1.30,wt:6000,wm:1.10,gd1:2000,rg:0.95,gd2:1000,rg2:0.85,rg3:0.72,ri:0.85,ri2:0.72,tg:20,ag:0.88,at2:1.0,dr:1.32,dm:1.05};
 const GG_DEN={"화성시":1425,"과천시":2309,"김포시":1724,"성남시":6329,"남양주시":1588,"안성시":360,"의정부시":5622,"용인시":1837,"수원시":9810,"포천시":169,"구리시":5686,"안산시":3722,"여주시":186,"시흥시":3603,"군포시":6923,"하남시":3492,"광주시":938,"이천시":493,"양평군":144,"동두천시":897,"평택시":1380,"부천시":14056,"안양시":9519,"파주시":785,"오산시":6028,"고양시":3965,"양주시":966,"의왕시":3117,"광명시":7818,"가평군":74,"연천군":62}; // 경기 시군 인구밀도(명/㎢): 주민등록인구 2026.11 ÷ 행정동 경계 면적
-const KID={qg:"k_qg",q0:"k_q0",p0:"k_p0",e:"k_e",rt:"k_rt",rm:"k_rm",rt2:"k_rt2",rm2:"k_rm2",wt:"k_wt",wm:"k_wm",gd1:"k_gd1",rg:"k_rg",gd2:"k_gd2",rg2:"k_rg2",rg3:"k_rg3",ri:"k_ri",ri2:"k_ri2",tg:"k_tg",ag:"k_ag",at2:"k_at2",dr:"k_dr",dm:"k_dm"};
-function coefGet(){const o={};for(const k in COEF0){const el=document.getElementById(KID[k]);const v=el?parseFloat(el.value):NaN;o[k]=Number.isFinite(v)&&v>=0?v:COEF0[k];}if(!(o.q0>0))o.q0=COEF0.q0;if(!(o.p0>=5))o.p0=COEF0.p0;return o;}
+const KID={qg:"k_qg",q0:"k_q0",pg:"k_pg",p0:"k_p0",e:"k_e",rt:"k_rt",rm:"k_rm",rt2:"k_rt2",rm2:"k_rm2",wt:"k_wt",wm:"k_wm",gd1:"k_gd1",rg:"k_rg",gd2:"k_gd2",rg2:"k_rg2",rg3:"k_rg3",ri:"k_ri",ri2:"k_ri2",tg:"k_tg",ag:"k_ag",at2:"k_at2",dr:"k_dr",dm:"k_dm"};
+function coefGet(){const o={};for(const k in COEF0){const el=document.getElementById(KID[k]);const v=el?parseFloat(el.value):NaN;o[k]=Number.isFinite(v)&&v>=0?v:COEF0[k];}if(!(o.q0>0))o.q0=COEF0.q0;if(!(o.p0>=5))o.p0=COEF0.p0;if(!(o.pg>=5))o.pg=COEF0.pg;return o;}
 function coefInit(){const sv=store.get("sk_coef3")||{};for(const k in COEF0){const el=document.getElementById(KID[k]);if(el)el.value=sv[k]!=null&&sv[k]!==""?sv[k]:COEF0[k];}}
 function coefSave(){const o={};for(const k in COEF0){const el=document.getElementById(KID[k]);if(el)o[k]=el.value;}store.set("sk_coef3",o);}
 coefInit();for(const k in KID){const el=document.getElementById(KID[k]);if(el)el.addEventListener("input",()=>{coefSave();calc();});}
@@ -708,7 +709,7 @@ function calc(){
  const si=+$("c_sido").value,s=SIDO[si];
  const avgM=s[3]/s[2]/12*100; // 만원/월
  const custom=parseFloat($("c_base").value);
- const st=parseFloat($("c_st").value)||0,n=parseFloat($("c_n").value)||0,br=parseFloat($("c_br").value)||0,py=parseFloat($("c_py").value)||25;
+ const st=parseFloat($("c_st").value)||0,n=parseFloat($("c_n").value)||0,br=parseFloat($("c_br").value)||0,py=parseFloat($("c_py").value)||10;
  const ty=F.type.find(t=>t[0]===$("c_type").value);
  const fs=pick(F.st,st),fn=pick(F.n,n),fb=pick(F.br,br),fp=[0,+pyMul(py).toFixed(2),`25평 ×1.1 기준, 면적이 늘어나는 만큼보다 완만하게 늘게 잡은 가정값${py<5||py>200?" (5~200평 밖은 끝값으로 계산)":""}`];
  const base=custom>0?custom:avgM;
@@ -755,7 +756,7 @@ function calc(){
  $("steps").innerHTML=steps.map((x,i)=>`<div class="step${i===steps.length-1?" final":""}"><span>${esc(x[0])}</span><b class="num">${won(x[1])}원</b><div class="bar"><i style="width:${(x[1]/max*100).toFixed(1)}%"></i></div><small>${esc(x[2])}</small></div>`).join("");
  const ref=v; // 업종 평균 참고 (국가통계 기준)
  const C=coefGet(),at=Math.max(1000,parseFloat($("c_at").value)||ADT_AT);
- const tgo=$("c_form").value==="tg",pyc=Math.min(200,Math.max(5,tgo&&C.tg>0?Math.max(py,C.tg):py)),fA=Math.pow(pyc/C.p0,C.e);
+ const tgo=$("c_form").value==="tg",pyc=Math.min(200,Math.max(5,tgo&&C.tg>0?Math.max(py,C.tg):py));
  let fL=1;const lw=[];
  if(ride!=null&&!isNaN(ride)){if(C.rt2>0&&ride>=C.rt2){fL*=C.rm2;lw.push("역 승하차 상위");}else if(C.rt>0&&ride>=C.rt){fL*=C.rm;lw.push("역 승하차");}}
  {const W=lastEx&&lastEx.work;if(isSeoul(si)&&W&&W.v>0&&C.wt>0&&W.v>=C.wt){fL*=C.wm;lw.push("직장인구");}}
@@ -764,7 +765,7 @@ function calc(){
  let fF=1;{const fl=$("m_fl").value,vis=$("m_vis").value,seat=parseFloat($("m_seat").value);
   if(fl&&(fl==="2층 이상"||fl==="지하"))fF*=0.85;if(vis)fF*=VIS_MUL[vis]||1;if(seat>0&&!tgo){const r=seat/py;fF*=r<1.5?0.95:r>2.5?1.05:1;}}
  const sn=SIDO[si]&&SIDO[si][1],sg=$("c_sgg").value||"";let fR=1,rgNote="";if(sn==="경기"){const dn=GG_DEN[sg];if(dn==null){fR=C.rg2;rgNote="시·군 미확인";}else{fR=dn>=C.gd1?C.rg:dn>=C.gd2?C.rg2:C.rg3;rgNote=`${sg} 인구밀도 ${dn.toLocaleString("ko-KR")}명/㎢`;}}else if(sn==="인천"){const isl=/강화|옹진/.test(sg);fR=isl?C.ri2:C.ri;rgNote=isl?sg:"";}
- const big=$("c_brand").value==="big",qb=big?C.q0:(C.qg>0?C.qg:COEF0.qg);
+ const big=$("c_brand").value==="big",qb=big?C.q0:(C.qg>0?C.qg:COEF0.qg),fA=Math.pow(pyc/(big?C.p0:C.pg),C.e);
  const q=qb*fA*fL*fF*fR*fT;
  v=q*at*ADT_DAYS/10000; // 만원/월
  const lo=v*LOW,hi=v*HIGH,qr=x=>Math.round(x).toLocaleString("ko-KR");
@@ -1063,8 +1064,8 @@ function renderCmp(){const pick=$("cmpPick"),out=$("cmpOut");if(!pick||!out)retu
   ["지역",x=>x?[x.sd||"—",x.sg||""]:null],
   ["계산 시각",x=>x?[new Date(x.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})]:null]];
  const head=`<tr><th scope="col">항목</th>${sel.map(a=>`<th scope="col">${esc(a)}</th>`).join("")}</tr>`;
- const body=rows.map(([nm,f])=>`<tr><th scope="row">${nm}</th>${S.map((x,i)=>{const r=f(x,i);if(!r)return'<td><span class="sm">최근 주소 버튼으로 한 번 열면 표시</span></td>';return`<td class="num${r[2]?" top":""}">${esc(r[0])}${r[1]?`<span class="sm">${esc(r[1])}</span>`:""}</td>`;}).join("")}</tr>`).join("");
- out.innerHTML=`<div class="cmpWrap"><table class="cmpT"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="note">빨간 글씨: 선택한 곳 중 가장 높은 값. 보정 배수는 가정값이라 순위 참고용.</p>`;}
+ const body=rows.map(([nm,f])=>`<tr><th scope="row">${nm}</th>${S.map((x,i)=>{const r=f(x,i);if(!r)return nm===rows[0][0]?'<td><span class="sm">다시 열면 표시</span></td>':'<td class="num">—</td>';return`<td class="num${r[2]?" best":""}">${esc(r[0])}${r[1]?`<span class="sm">${esc(r[1])}</span>`:""}</td>`;}).join("")}</tr>`).join("");
+ out.innerHTML=`<div class="cmpWrap"><table class="cmpT"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="note">빨간 글씨: 선택한 곳 중 가장 높은 값. 보정 배수는 가정값이라 순위 참고용.${S.some(x=>!x)?" 다시 열면 표시: 최근 주소 버튼으로 한 번 열면 결과 저장.":""}</p>`;}
 document.addEventListener("change",e=>{const c=e.target;if(!c.closest||!c.closest("#cmpPick"))return;const rec=(store.get("sk2_recent")||[]).map(x=>x.addr);const a=rec[+c.dataset.i];if(!a)return;
  let sel=(store.get("sk_cmp_sel")||[]).filter(x=>rec.includes(x));if(c.checked){if(!sel.includes(a)&&sel.length<CMP_MAX)sel.push(a);}else sel=sel.filter(x=>x!==a);store.set("sk_cmp_sel",sel);renderCmp();});
 $("recent").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=(store.get("sk2_recent")||[])[+b.dataset.i];if(!d)return;cmpAddr=d.addr;lastEx=null;if((d.ind||"cafe")!=="cafe"){$("addr").value=d.addr;run(d.addr);return;}lastData=d;$("addr").value=d.addr;if(d.si>0)$("c_sido").value=d.si;fillSgg(+$("c_sido").value,d.g);if(d.ty)$("c_type").value=d.ty;lastStation=d.stations[0]?{m:d.stations[0].line,name:d.stations[0].name}:null;lastRide=rideOf(d.stations,p=>p.line,d.si);$("c_ride").value=lastRide?lastRide.v:"";lastBus=null;lastDong=d.dong||null;if(d.dong===undefined&&d.c&&isSeoul(d.si))findDong(d.c.lat,d.c.lng).then(x=>{d.dong=x;lastDong=x;calc();});render(d);loadMan();if(d.ex){exTok++;lastEx=d.ex;renderEx(d.ex,d.si);calc();applyAtFor(d);}else loadEx(d);const near=d.cafes.filter(p=>p.line<=300);if(d.stations[0])$("c_st").value=d.stations[0].line;$("c_n").value=near.length;$("c_br").value=near.filter(brandOf).length;calc();setStatus(`저장된 결과: ${d.addr} (${new Date(d.at).toLocaleString("ko-KR")})`);});
@@ -1129,7 +1130,7 @@ function trimCards(html,max){const box=document.createElement("div");box.innerHT
 var selTxt=id=>{const e=$(id);return e&&e.selectedIndex>=0&&e.value?e.options[e.selectedIndex].text:"";};
 var repMode="one";
 function buildCmpRep(){const t=$("cmpOut")&&$("cmpOut").querySelector("table");if(!t)return 0;const [y,mo,dd]=today();const c=t.cloneNode(true);c.className="ct";c.querySelectorAll("[style]").forEach(e=>e.removeAttribute("style"));const n=c.querySelectorAll("thead th").length-1;
- $("rep").innerHTML=`<div class="rh"><div><h1>상권 비교표</h1><p>저장된 주소 ${n}곳 비교</p></div><span>${y}.${mo}.${dd} 작성<br>상권조사 매출예측</span></div>${c.outerHTML}<p class="cnote">빨간 글씨: 선택한 곳 중 가장 높은 값. 각 주소를 마지막으로 열었을 때의 조건과 결과 기준. 보정 배수는 가정값이라 순위 참고용.</p>`;return $("rep").scrollHeight;}
+ $("rep").innerHTML=`<div class="rh"><div><h1>상권 비교표</h1><p>저장된 주소 ${n}곳 비교</p></div><span>${y}.${mo}.${dd} 작성<br>상권조사 매출예측</span></div>${c.outerHTML}<p class="cnote">빨간 글씨: 선택한 곳 중 가장 높은 값. 각 주소를 마지막으로 열었을 때의 조건과 결과 기준. 보정 배수는 가정값이라 순위 참고용.${t.querySelector("td .sm")&&/다시 열면 표시/.test(t.textContent)?" 다시 열면 표시: 최근 주소 버튼으로 한 번 열면 결과 저장.":""}</p>`;return $("rep").scrollHeight;}
 function buildRep(){const d=lastData,[y,mo,dd]=today();
  const cond=[["매장 면적",($("c_py").value||"—")+"평"+($("c_form").value==="tg"?" (포장전용)":"")],["브랜드 구분",$("c_brand").value==="big"?"대형 브랜드":"일반 카페"],["주변 상권 커피 월매출",$("trdRow")&&!$("trdRow").hidden?$("trdM").textContent:"—"],["상권 평당 기준 (참고)",$("ppyRow")&&!$("ppyRow").hidden?$("ppyM").textContent:"—"],["카페 종류",$("c_kind").value==="bk"?"베이커리 카페":"카페"],["300m 안 "+IN.noun,($("c_n").value||"0")+"곳"],["300m 안 대형 "+IN.noun,($("c_br").value||"0")+"곳"],["예측 상권 유형",selTxt("c_type")||"—"],["1회 결제 평균금액",(+$("c_at").value||ADT_AT).toLocaleString("ko-KR")+"원"]];
  const st=$("c_st").value;if(st)cond.push(["가장 가까운 역","직선 "+(+st).toLocaleString("ko-KR")+"m"]);
