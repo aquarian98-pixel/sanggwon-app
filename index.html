@@ -335,13 +335,13 @@ details.more>.ctrls{margin-top:8px}
    <h2 id="chgT">매장 조건 바꾸기 <small>바꾸면 바로 다시 계산</small></h2>
    <div class="ctrls">
       <label><span class="h">매장 면적 (평)</span><input id="c_py" type="number" inputmode="numeric" min="3" value="20"></label>
-      <label><span class="h">매장 유형</span><select id="c_brand"><option value="">일반 카페</option><option value="big">대형 브랜드</option></select></label>
+      <label><span class="h">매장 유형</span><select id="c_stype"><option value="">일반 카페</option><option value="bk">베이커리 카페</option><option value="big">대형 브랜드</option></select><select id="c_brand" hidden aria-hidden="true" tabindex="-1"><option value="">일반 카페</option><option value="big">대형 브랜드</option></select></label>
       <label><span class="h">객단가 (1회 결제, 원)</span><input id="c_at" type="number" inputmode="numeric" min="1000" step="100" value="6000"><small class="note" id="atNote"></small></label>
       <label class="chk"><span class="h">매장 형태</span><span class="cbx"><input id="c_form" type="checkbox">포장전용</span></label>
    </div>
-   <details class="sub more"><summary>상세 설정 <small><span class="iN">카페</span> 종류·<span class="iN">카페</span> 수·상권 유형·이전 매장</small></summary>
+   <details class="sub more"><summary>상세 설정 <small><span class="iN">카페</span> 수·상권 유형·이전 매장</small></summary>
    <div class="ctrls">
-      <label><span class="h">카페 종류</span><select id="c_kind"><option value="">카페</option><option value="bk">베이커리 카페</option></select></label>
+      <label hidden><span class="h">카페 종류</span><select id="c_kind"><option value="">카페</option><option value="bk">베이커리 카페</option></select></label>
       <label><span class="h">300m 안 <span class="iN">카페</span> 수</span><input id="c_n" type="number" inputmode="numeric" min="0" value="4"></label>
       <label><span class="h">300m 안 대형 <span class="iN">카페</span> 수</span><input id="c_br" type="number" inputmode="numeric" min="0" value="1"></label>
       <label><span class="h">예측 상권 유형</span><select id="c_type"></select></label>
@@ -796,7 +796,9 @@ function coefSave(){const o={};for(const k in COEF0){const el=document.getElemen
 coefInit();for(const k in KID){const el=document.getElementById(KID[k]);if(el)el.addEventListener("input",()=>{coefSave();calc();});}
 document.getElementById("k_reset").addEventListener("click",()=>{for(const k in COEF0){const el=document.getElementById(KID[k]);if(el)el.value=COEF0[k];}coefSave();calc();});
 const ADT_DAYS=30.4,ADT_AT=6000; // 일 도달 가능 고객수 = 월매출 ÷ 30.4일 ÷ 1회 결제 평균금액(기본 6,000원은 근거 없는 가정값)
+function stypeSync(){const b=$("c_brand").value,k=$("c_kind").value;$("c_stype").value=b==="big"?"big":k==="bk"?"bk":"";}
 function calc(){
+ stypeSync();
  const si=+$("c_sido").value,s=SIDO[si];
  const avgM=s[3]/s[2]/12*100; // 만원/월
  const custom=parseFloat($("c_base").value);
@@ -897,6 +899,7 @@ function renderSido(on){
 $("c_form").addEventListener("change",calc);
 $("c_brand").addEventListener("change",calc);
 $("c_kind").addEventListener("change",()=>{atUser=false;atApply();calc();});
+$("c_stype").addEventListener("change",()=>{const v=$("c_stype").value;$("c_brand").value=v==="big"?"big":"";$("c_kind").value=v==="bk"?"bk":"";$("c_kind").dispatchEvent(new Event("change"));});
 $("c_at").addEventListener("input",()=>{atUser=true;$("atNote").textContent="직접 입력";calc();});
 ["c_pind","c_pyr","c_psale"].forEach(id=>$(id).addEventListener("input",()=>{prevAddr=$("addr").value.trim();prevCleared=false;calc();}));
 $("c_sido").addEventListener("input",()=>{fillSgg(+$("c_sido").value);calc();});
@@ -1256,7 +1259,7 @@ var repMode="one";
 function buildCmpRep(){const t=$("cmpOut")&&$("cmpOut").querySelector("table");if(!t)return 0;const [y,mo,dd]=today();const c=t.cloneNode(true);c.className="ct";c.querySelectorAll("[style]").forEach(e=>e.removeAttribute("style"));const n=c.querySelectorAll("thead th").length-1;
  $("rep").innerHTML=`<div class="rh"><div><h1>상권 비교표</h1><p>저장된 주소 ${n}곳 비교</p></div><span>${y}.${mo}.${dd} 작성<br>상권조사 매출예측</span></div>${c.outerHTML}<p class="cnote">빨간 글씨: 선택한 곳 중 가장 높은 값. 각 주소를 마지막으로 열었을 때의 조건과 결과 기준. 보정 배수는 가정값이라 순위 참고용.${t.querySelector("td .sm")&&/다시 열면 표시/.test(t.textContent)?" 다시 열면 표시: 최근 주소 버튼으로 한 번 열면 결과 저장.":""}</p>`;return $("rep").scrollHeight;}
 function buildRep(){const d=lastData,[y,mo,dd]=today();
- const cond=[["매장 면적",($("c_py").value||"—")+"평"+($("c_form").value==="tg"?" (포장전용)":"")],["매장 유형",$("c_brand").value==="big"?"대형 브랜드":"일반 카페"],["주변 상권 커피 월매출",$("trdRow")&&!$("trdRow").hidden?$("trdM").textContent:"—"],["상권 평당 기준 (참고)",$("ppyRow")&&!$("ppyRow").hidden?$("ppyM").textContent:"—"],["카페 종류",$("c_kind").value==="bk"?"베이커리 카페":"카페"],["300m 안 "+IN.noun,($("c_n").value||"0")+"곳"],["300m 안 대형 "+IN.noun,($("c_br").value||"0")+"곳"],["예측 상권 유형",selTxt("c_type")||"—"],["1회 결제 평균금액",(+$("c_at").value||ADT_AT).toLocaleString("ko-KR")+"원"]];
+ const cond=[["매장 면적",($("c_py").value||"—")+"평"+($("c_form").value==="tg"?" (포장전용)":"")],["매장 유형",$("c_brand").value==="big"?"대형 브랜드":$("c_kind").value==="bk"?"베이커리 카페":"일반 카페"],["주변 상권 커피 월매출",$("trdRow")&&!$("trdRow").hidden?$("trdM").textContent:"—"],["상권 평당 기준 (참고)",$("ppyRow")&&!$("ppyRow").hidden?$("ppyM").textContent:"—"],["300m 안 "+IN.noun,($("c_n").value||"0")+"곳"],["300m 안 대형 "+IN.noun,($("c_br").value||"0")+"곳"],["예측 상권 유형",selTxt("c_type")||"—"],["1회 결제 평균금액",(+$("c_at").value||ADT_AT).toLocaleString("ko-KR")+"원"]];
  const st=$("c_st").value;if(st)cond.push(["가장 가까운 역","직선 "+(+st).toLocaleString("ko-KR")+"m"]);
  const fl=$("m_fl").value,vis=$("m_vis").value,seat=$("m_seat").value;
  cond.push(["층",fl||"입력 안 함"],["가시성",vis||"입력 안 함"],["좌석 수",seat?seat+"석":"입력 안 함"]);
