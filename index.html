@@ -304,7 +304,8 @@ details.more>.ctrls{margin-top:8px}
 <main class="wrap">
  <div class="intro">
   <div class="hero">
-   <h1>얼마파라? - 카페상권 매출 예측</h1>
+   <h1>얼마파라 - 커피파라?</h1>
+   <p class="soon">편의점·일반음식점·치킨: 추후 업데이트 예정</p>
   </div>
   <div class="chips" id="recent"></div>
   <div id="status" role="status" aria-live="polite"></div>
@@ -507,7 +508,7 @@ details.more>.ctrls{margin-top:8px}
 <div class="adOv" id="preOv" hidden role="dialog" aria-modal="true" aria-labelledby="preT">
  <div class="adBox">
   <h2 id="preT">광고 시청 후 분석</h2>
-  <p>짧은 광고 뒤 바로 분석 시작.</p>
+  <p>광고 보는 동안 분석 진행.</p>
   <div class="adSlot" id="preSlot"><span>광고 영역</span><b class="num" id="preCount"></b><span id="preSub"></span></div>
   <div class="adBtns"><button type="button" id="preClose">취소</button><button type="button" id="preGo" disabled>분석 계속</button></div>
  </div>
@@ -1183,15 +1184,16 @@ $("f").addEventListener("submit",e=>{e.preventDefault();preAd($("addr").value);}
 let preAddr=null,preTimer=null;
 function preAd(addr){addr=(addr||"").trim();if(!addr)return;
  if(quotaLeft()<=0||rateCheck()){run(addr);return;}
- preAddr=addr;const ov=$("preOv"),go=$("preGo");go.disabled=true;go.textContent=`${PRE_AD_SECONDS}초 뒤 분석 가능`;$("preCount").textContent=PRE_AD_SECONDS;ov.hidden=false;$("preClose").focus();
- const done=()=>{clearInterval(preTimer);preTimer=null;$("preCount").textContent="";$("preSub").textContent="광고 시청 완료";go.disabled=false;go.textContent="분석 계속";go.focus();};
+ preAddr=addr;const ov=$("preOv"),go=$("preGo");go.disabled=true;go.textContent=`${PRE_AD_SECONDS}초 뒤 결과 표시`;$("preCount").textContent=PRE_AD_SECONDS;ov.hidden=false;$("preClose").hidden=true;go.focus();
+ run(addr);
+ const done=()=>{if(preAddr!==addr)return;preClose();};
  if(window.SK_AD&&typeof window.SK_AD.showInterstitial==="function"){$("preSub").textContent="광고 재생 중";Promise.resolve().then(()=>window.SK_AD.showInterstitial($("preSlot"))).then(done,done);return;}
  let t=PRE_AD_SECONDS;$("preSub").textContent="광고 영역 (임시 화면)";clearInterval(preTimer);
- preTimer=setInterval(()=>{t--;if(t<=0)done();else{$("preCount").textContent=t;go.textContent=`${t}초 뒤 분석 가능`;}},1000);}
+ preTimer=setInterval(()=>{t--;if(t<=0)done();else{$("preCount").textContent=t;go.textContent=`${t}초 뒤 결과 표시`;}},1000);}
 function preClose(){clearInterval(preTimer);preTimer=null;preAddr=null;$("preOv").hidden=true;}
 $("preGo").addEventListener("click",()=>{const a=preAddr;preClose();if(a)run(a);});
 $("preClose").addEventListener("click",preClose);
-$("preOv").addEventListener("keydown",e=>{if(e.key==="Escape")preClose();});
+
 /* 광고 창: 제한 도달 시 표시, 광고 끝나면 1회 추가 후 바로 검색 */
 let adPending=null,adBusy=false;
 function adOpen(addr){adPending=addr;adBusy=false;$("adCount").textContent="";$("adSub").textContent="광고 보기 버튼으로 시작";$("adWatch").disabled=false;$("adWatch").textContent="광고 보고 1회 추가 검색";$("adOv").hidden=false;$("adWatch").focus();}
