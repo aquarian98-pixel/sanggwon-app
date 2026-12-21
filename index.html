@@ -629,7 +629,7 @@ function apiGet(body){const k=JSON.stringify(body);if(apiCache.has(k))return api
    if(!r.ok)throw 0;const j=await r.json();if(!(j&&j.q>0))throw 0;apiCache.set(k,j);if(apiKey===k)calc();}
   catch(e){setStatus("계산 서버 연결 실패. 잠시 후 다시 시도.");apiKey="";}},350);}
  return null;}
-const PRE_AD_SECONDS=5,GAP_SEC=10,BURST_N=5,BURST_MIN=10,BONUS_BY_AD=false;
+const PRE_AD_SECONDS=5,GAP_SEC=10,BURST_N=10,BURST_MIN=10,BONUS_BY_AD=false;
 function rateCheck(){
  if(navigator.webdriver)return"자동화 브라우저 감지. 이 화면에서는 이용 불가.";
  const now=Date.now(),R=(store.get("sk2_runs")||[]).filter(t=>now-t<BURST_MIN*60e3);
