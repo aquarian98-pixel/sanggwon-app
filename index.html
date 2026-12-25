@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>상권조사 매출예측</title>
 <meta name="claude:search" content="주소를 넣으면 주변 카페와 지하철역을 찾아 카페·음료점의 월 매출 범위를 추정하는 휴대폰용 상권조사 페이지. 맨 위 예상 월매출, 이어서 입지·경쟁·배후인구·물가 카드와 지도. 국가통계(KOSIS) 매출과 수도권 역 승하차 자료 사용, 보정 배수는 가정값.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -34,6 +34,12 @@ button:disabled{opacity:.55;cursor:default}
 .top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px light-dark(rgba(18,18,18,.06),rgba(0,0,0,.35))}
 .top .wrap{padding-top:10px;padding-bottom:10px}
 #f{display:flex;gap:8px}
+.pickRow{display:flex;gap:8px;margin-top:8px}
+.pickRow button{flex:1 1 0;min-height:46px;padding:0 8px;border:1.5px solid #1d6e72;border-radius:12px;background:var(--bg);color:#1d6e72;font-size:15.5px;font-weight:700}
+.pickRow button:disabled{opacity:.5}
+#sitePhoto{margin:10px 0 6px}
+#sitePhoto img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:14px}
+#sitePhoto span{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
 .intro #f{margin-top:12px}
 
 #addr{flex:1 1 auto;min-height:50px;padding:0 14px;font-size:17px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -294,6 +300,71 @@ details.more>summary{min-height:56px;display:flex;flex-wrap:wrap;align-items:cen
 details.more>summary small{font-size:14px;font-weight:500;color:var(--mute)}
 details.more>.ctrls{margin-top:8px}
 .repBtn{min-height:60px;margin-top:18px;border:0;border-radius:16px;background:#1d6e72;color:#fff;font-size:18px;font-weight:800;box-shadow:0 2px 8px rgba(11,61,64,.18)}
+
+/* 레이아웃 정리 (애플 HIG Layout 기준, 12-23) */
+:root{--gbg:light-dark(#f2f5f6,#0a1216);--m:16px;--r:20px;--gap:24px}
+@media(min-width:428px){:root{--m:20px}}
+body{background:var(--gbg)}
+.wrap{max-width:calc(680px + 2*var(--m));padding-left:max(var(--m),env(safe-area-inset-left));padding-right:max(var(--m),env(safe-area-inset-right))}
+main.wrap{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+header.top{padding-top:env(safe-area-inset-top);background:var(--gbg);border-bottom:.5px solid var(--line);box-shadow:none}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){header.top{background:color-mix(in srgb,var(--gbg) 78%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px)}}
+header.top .wrap{padding-top:6px;padding-bottom:6px}
+.viewRow{margin-top:0}
+#bigBtn{min-height:44px;padding:0 14px}
+.intro{padding-top:16px}
+.hero{margin:0;padding:22px 20px 20px;border-radius:var(--r)}
+.intro .hero h1{font-size:clamp(28px,8.4vw,34px);line-height:1.2}
+.ind button{min-height:44px}
+.intro #f{margin-top:16px}
+#addr{background:var(--bg);border-color:var(--line)}
+#go,#addr{min-height:54px}
+.chips{margin:12px calc(-1*var(--m)) 0;padding:0 var(--m)}
+.chips button{min-height:44px;padding:0 14px;font-size:14px}
+#status:not(:empty){margin-top:12px;background:var(--bg)}
+main .answer{margin-top:var(--gap);padding:24px 20px 20px;border-radius:var(--r);border:0;box-shadow:none}
+.answer .aHead{margin-top:16px}
+.answer .aRows{margin-top:20px;padding-top:0}
+.aRow{padding:14px 0}
+.aRow+.aRow{border-top:1px solid var(--line)}
+.answer .aFt{margin-top:20px;padding-top:20px}
+.feat{gap:16px}
+.answer .sub{margin-top:20px}
+main section.change{margin-top:var(--gap);padding:24px 20px 20px;border:0;border-radius:var(--r)}
+main section.change h2{margin-bottom:16px}
+details.more>summary{min-height:56px}
+main .repBtn{margin-top:var(--gap);min-height:56px;border-radius:16px;box-shadow:none}
+main .cards{gap:12px;margin-top:var(--gap)}
+main .card{border:0;border-radius:var(--r);padding:18px 20px}
+.sec{padding-top:40px}
+.sec h2{margin:0 4px 12px}
+.sec>.panel,#mapInfo{background:var(--bg);border-radius:16px;padding:16px 20px}
+.map,.kmap{border-radius:var(--r);background:var(--bg)}
+.legend{margin:12px 4px 0}
+.sec>.note,.sec>ul.note{margin-left:4px;margin-right:4px}
+.dot{position:relative}.dot::after{content:"";position:absolute;inset:-12px}
+.folds{margin-top:40px;border-top:0;border-radius:var(--r);background:var(--bg);overflow:hidden}
+details.fold{border-bottom:0}
+details.fold{position:relative}
+details.fold+details.fold::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:1px solid var(--line)}
+details.fold>summary{min-height:60px;padding:10px 20px}
+details.fold>.in{padding:4px 20px 20px}
+.cmpPick label{min-height:44px}
+.src{margin:24px 4px 40px}
+.repBar{padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+.repScroll{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.adOv{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.adBox{border-radius:var(--r)}
+.pickRow{gap:12px;margin-top:12px}
+.pickRow button{min-height:50px;border-radius:12px}
+#sitePhoto img{border-radius:16px}
+/* 좁은 화면·큰글자: 가로로 붙은 항목은 세로로 */
+@media(max-width:359px){.aRow{flex-wrap:wrap}.aRow>b{text-align:start}main section.change .ctrls{grid-template-columns:1fr}}
+:root.big main section.change .ctrls,:root.big main .ctrls{grid-template-columns:minmax(0,1fr)}
+:root.big .aRow{flex-wrap:wrap;gap:2px 14px}:root.big .aRow>b{text-align:start}
+:root.big .answer .duo{grid-template-columns:minmax(0,1fr)}
+:root.big .pickRow{flex-direction:column}
+:root.big main .cards{grid-template-columns:minmax(0,1fr)}
 </style>
 <script>try{if(localStorage.getItem("sk_big")==="1")document.documentElement.classList.add("big")}catch(e){}</script>
 </head>
@@ -315,12 +386,14 @@ details.more>.ctrls{margin-top:8px}
    <input id="addr" type="text" enterkeyhint="search" placeholder="주소를 넣어주세요" aria-label="주소">
    <button id="go" type="submit">분석</button>
   </form>
+  <div class="pickRow"><button type="button" id="locBtn">현재 위치로 분석</button><button type="button" id="camBtn">사진 찍어 분석</button><input id="camIn" type="file" accept="image/*" capture="environment" hidden></div>
   <div class="chips" id="recent"></div>
   <div id="status" role="status" aria-live="polite"></div>
  </div>
 
  <section class="answer" aria-label="예상 결과">
   <h2 class="aAddr" id="aAddr">주소 입력 후 분석</h2>
+  <div id="sitePhoto" hidden><img id="sitePhotoImg" alt="현장 사진"><span id="sitePhotoNote"></span></div>
   <div class="aHead">
    <span class="k">예상가능 일매출</span>
    <div class="mid num" id="bigMid">—</div>
@@ -939,6 +1012,38 @@ async function geocode(k,addr){const svc=k.maps.services,OK=svc.Status.OK;
  if(!r)return null;
  const reg=await P(cb=>g.coord2RegionCode(r.lng,r.lat,(res,st)=>cb(st===OK?(res.find(x=>x.region_type==="H")||res[0]):null)));
  r.region=reg?`${reg.region_1depth_name} ${reg.region_2depth_name}`:"";return r;}
+/* 현재 위치·사진으로 분석 (사진은 이 기기 안에서만 사용, 서버로 보내지 않음) */
+function geoPos(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:"geo_none"});
+ navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),e=>no({code:e&&e.code===1?"geo_denied":"geo_fail"}),{enableHighAccuracy:true,timeout:12000,maximumAge:30000});});}
+Object.assign(ERR,{geo_none:"이 브라우저는 위치 기능 미지원. 주소 직접 입력 필요.",geo_denied:"위치 권한 꺼짐. 휴대폰 설정에서 브라우저 위치 허용 후 재시도.",geo_fail:"현재 위치 확인 실패. 잠시 후 재시도 또는 주소 직접 입력."});
+async function coordToAddr(lat,lng){const k=await loadSdk();const svc=k.maps.services,OK=svc.Status.OK,g=new svc.Geocoder();
+ const r=await P(cb=>g.coord2Address(lng,lat,(res,st)=>cb(st===OK&&res[0]?res[0]:null)));
+ return r?((r.road_address&&r.road_address.address_name)||(r.address&&r.address.address_name)||null):null;}
+async function analyzeAt(lat,lng,src){setStatus("위치의 주소 찾는 중…");
+ try{const a=await coordToAddr(lat,lng);if(!a){setStatus("이 위치의 주소 못 찾음. 주소 직접 입력 필요.");return;}
+  $("addr").value=a;setStatus(`${src}: ${a}`);preAd(a);}
+ catch(e){setStatus(ERR[e&&e.code]||"위치를 주소로 바꾸지 못함. 주소 직접 입력 필요.");}}
+function exifGps(buf){try{const v=new DataView(buf);if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return null;let o=2;
+ while(o+10<v.byteLength){const m=v.getUint16(o);if((m&0xFF00)!==0xFF00)return null;const len=v.getUint16(o+2);
+  if(m===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiffGps(v,o+10);if(m===0xFFDA)return null;o+=2+len;}}catch(e){}return null;}
+function tiffGps(v,t){const le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le);
+ const d0=t+u32(t+4),n=u16(d0);let g=0;for(let i=0;i<n;i++){const e=d0+2+i*12;if(u16(e)===0x8825)g=t+u32(e+8);}
+ if(!g)return null;const gn=u16(g),T={};
+ for(let i=0;i<gn;i++){const e=g+2+i*12,tag=u16(e),type=u16(e+2),cnt=u32(e+4);
+  if(tag===1||tag===3)T[tag]=String.fromCharCode(v.getUint8(e+8));
+  else if((tag===2||tag===4)&&type===5&&cnt===3){const p=t+u32(e+8),r=k=>u32(p+k*8)/u32(p+k*8+4);T[tag]=r(0)+r(1)/60+r(2)/3600;}}
+ let lat=T[2],lng=T[4];if(!isFinite(lat)||!isFinite(lng)||(!lat&&!lng))return null;if(T[1]==="S")lat=-lat;if(T[3]==="W")lng=-lng;return{lat,lng};}
+function photoHide(){const b=$("sitePhoto");b.hidden=true;const im=$("sitePhotoImg");if(im.src&&im.src.startsWith("blob:"))URL.revokeObjectURL(im.src);im.removeAttribute("src");}
+$("f").addEventListener("submit",photoHide);
+$("locBtn").addEventListener("click",async()=>{photoHide();const b=$("locBtn");b.disabled=true;setStatus("현재 위치 확인 중…");
+ try{const p=await geoPos();await analyzeAt(p.lat,p.lng,"현재 위치");}catch(e){setStatus(ERR[e&&e.code]||ERR.geo_fail);}b.disabled=false;});
+$("camBtn").addEventListener("click",()=>{$("camIn").value="";$("camIn").click();});
+$("camIn").addEventListener("change",async()=>{const file=$("camIn").files&&$("camIn").files[0];if(!file)return;
+ photoHide();const im=$("sitePhotoImg");im.src=URL.createObjectURL(file);$("sitePhoto").hidden=false;$("sitePhotoNote").textContent="사진 위치 확인 중…";
+ let gps=null;try{const bl=file.slice(0,262144);gps=exifGps(bl.arrayBuffer?await bl.arrayBuffer():await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsArrayBuffer(bl);}));}catch(e){}
+ if(gps){$("sitePhotoNote").textContent="현장 사진 · 사진에 저장된 위치로 분석";await analyzeAt(gps.lat,gps.lng,"사진 위치");return;}
+ $("sitePhotoNote").textContent="현장 사진 · 사진에 위치 정보 없음, 현재 위치로 분석";setStatus("현재 위치 확인 중…");
+ try{const p=await geoPos();await analyzeAt(p.lat,p.lng,"현재 위치(사진 찍은 곳)");}catch(e){$("sitePhotoNote").textContent="현장 사진 · 위치 확인 실패";setStatus(ERR[e&&e.code]||ERR.geo_fail);}});
 async function category(k,code,c,radius,pages){const svc=k.maps.services,OK=svc.Status.OK,ps=new svc.Places(),out=[];
  await new Promise(done=>{let n=0;ps.categorySearch(code,(data,st,pg)=>{if(st===OK){for(const d of data)out.push({id:d.id,name:d.place_name,addr:d.road_address_name||d.address_name,cat:d.category_name,lat:+d.y,lng:+d.x,line:+d.distance});
    n++;if(pg&&pg.hasNextPage&&n<pages)pg.nextPage();else done();}else done();},{location:new k.maps.LatLng(c.lat,c.lng),radius,sort:svc.SortBy.DISTANCE});});
